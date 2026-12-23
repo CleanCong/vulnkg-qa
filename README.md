@@ -14,7 +14,7 @@
 - [x] `src/reasoning/verifier.py`：答案实体级落证校验（CVE / CWE / 版本号必须在证据中出现）
 - [x] `src/kg/schema.py`、`src/kg/store.py`：图谱 schema 与内存图存储（JSON 持久化）
 - [x] `src/search/base.py`、`baselines.py`：搜索接口 + BFS 基线；A\*/MCTS/GA 为占位
-- [x] `scripts/smoke_llm.py`、`tests/`（37 个离线单测）
+- [x] `scripts/smoke_llm.py`、`tests/`（60 个离线单测）
 
 **M1 建图（已完成）**
 
@@ -24,9 +24,35 @@
 - [x] 规模：**1232 CVE / 824 产品 / 225 CWE / 124 厂商 / 1 KEV**，共 **2406 节点、4930 边**
 - [x] `tests/test_build_kg.py`：合成样本验证解析、取 CWE 首选视图、KEV 边、统计
 
+**M2 搜索（已完成）**
+
+- [x] `src/search/base.py`：双向遍历（`fwd`/`rev`，记录在 `Path.directions`）、统一 `search(..., context=...)`
+- [x] `src/search/baselines.py`：BFS + 带深度上限的 DFS
+- [x] `src/search/heuristics.py`：`ZeroHeuristic`；`SemanticHeuristic`（TF-IDF 余弦 + 类型先验 + 实体匹配 + 中文安全术语同义词扩展，纯标准库）
+- [x] `src/search/a_star.py`：f = g + w·(1−h)，w=0 退化为 UCS；同 f 时优先更深节点
+- [x] `src/search/mcts.py`：UCT + 启发式 rollout，固定种子
+- [x] `src/search/ga.py`：锦标赛 + 精英保留 + 公共节点交叉 + 4 种变异，固定种子
+- [x] `src/search/hybrid.py`：A\* 候选 → GA 种子 → 组合寻优
+- [x] `scripts/run_search_benchmark.py`：真实图谱 8 类任务 × 8 策略基准（80 题，seed=42）
+- [x] `tests/test_search.py`（28 个用例）：路径、反向遍历、预算、确定性、启发式排序
+
+**M2 基准结果（80 题：7 类结构化题 + 10 道 3 跳难例，`max_expansions=1000`，`max_paths=3`）**
+
+| 策略 | 命中率 | 平均展开 | 中位展开 | 平均耗时 ms | P95 ms |
+|---|---|---|---|---|---|
+| bfs | 100% | 14.9 | 4 | 0.15 | 0.77 |
+| dfs | 100% | 14.1 | 4 | 0.17 | 0.77 |
+| ucs (A\*, w=0) | 100% | 17.7 | 5 | 0.27 | 1.32 |
+| astar (w=1) | 100% | 13.0 | 4 | 0.26 | 1.45 |
+| astar (w=2) | 100% | 12.9 | 4 | 0.24 | 1.28 |
+| mcts (200 sims) | 100% | 50.4 | 29 | 0.79 | 2.04 |
+| ga (32×30) | 98.8% | 960（适应度评估次数） | 960 | 6.01 | 8.65 |
+| astar+ga | 100% | 972.4 | 965 | 6.35 | 10.69 |
+
+语义打分预热（全图 1 次/题）均值 11.68 ms（耗时单列，不计入上表）。仅看 10 道 3 跳难例：BFS 平均展开 92.4，A\* 73.7（−20%）；其余 7 类题目标集合较大且只有 1–2 跳，BFS 顺序即近似最优，启发式收益有限；GA 单独使用有 1 题未命中且预算消耗远高于其他策略，A\*+GA 主要价值在于多候选路径而非提速。这些是 M4 论文"诚实结果"的直接素材。
+
 **后续里程碑**
 
-- [ ] **M2 搜索**：A\*（启发项 = 问题—节点语义相似度）、MCTS、GA 及消融开关；BFS/DFS 基线
 - [ ] **M3 管线与系统**：对比式检索增强、小样本校准、FastAPI + 前端（推理路径子图高亮）、拒答策略
 - [ ] **M4 评测与论文**：自动生成 100 道多跳题；6 组实验、图表、论文与 1 分钟视频
 
@@ -77,7 +103,8 @@ vulnkg-qa/
 ├── scripts/
 │   ├── smoke_llm.py            # Ollama + 查询解析冒烟测试
 │   ├── download_nvd.py         # M1：拉取 NVD CVE（分厂商 × 时间窗，缓存/限速）
-│   └── build_kg.py             # M1：NVD + KEV + CWE → kg.json / kg_stats.json
+│   ├── build_kg.py             # M1：NVD + KEV + CWE → kg.json / kg_stats.json
+│   └── run_search_benchmark.py # M2：8 类任务 × 8 策略基准 → results/search_benchmark.*
 ├── src/
 │   ├── config.py
 │   ├── llm/
@@ -90,11 +117,13 @@ vulnkg-qa/
 │   │   ├── schema.py           # 节点/关系类型
 │   │   └── store.py            # GraphStore（内存图 + JSON 读写）
 │   ├── search/
-│   │   ├── base.py             # SearchStrategy / Path / SearchResult
-│   │   ├── baselines.py        # BFS（已实现）/ DFS（占位）
-│   │   ├── a_star.py           # 占位（M2）
-│   │   ├── mcts.py             # 占位（M2）
-│   │   └── ga.py               # 占位（M2）
+│   │   ├── base.py             # SearchStrategy / Path / SearchResult / 双向邻居遍历
+│   │   ├── baselines.py        # BFS、带深度上限的 DFS
+│   │   ├── heuristics.py       # ZeroHeuristic、SemanticHeuristic、QueryContext
+│   │   ├── a_star.py           # A*（启发式加权）
+│   │   ├── mcts.py             # UCT + 启发式 rollout
+│   │   ├── ga.py               # 遗传算法路径搜索
+│   │   └── hybrid.py           # A*+GA 混合
 │   ├── eval/metrics.py         # 评测指标
 │   └── api/app.py              # FastAPI 入口占位（M3）
 ├── tests/                      # 离线单元测试（unittest，无需第三方包）
