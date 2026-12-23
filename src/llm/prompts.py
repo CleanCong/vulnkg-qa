@@ -16,6 +16,8 @@ JSON 字段：
   "cves_by_product"（给定产品/厂商，问有哪些漏洞）
   "cves_by_cwe"（给定 CWE/弱点类型，问有哪些漏洞）
   "cwe_of_cve"（给定 CVE，问其 CWE 弱点分类）
+  "cwe_by_product"（给定产品/厂商，问其漏洞涉及哪些 CWE 弱点类型）
+  "products_by_cwe"（给定 CWE/弱点类型，问受影响的产品有哪些）
   "kev_priority"（多条件筛选并判断修复优先级，如年份/KEV/产品/弱点）
   "fix_advice"（问修复建议、补丁或缓解措施）
   "other"（以上都不符合）
@@ -32,7 +34,8 @@ JSON 字段：
 1. 只抽取用户明确说出的约束，不要编造 CVE 编号、产品名或年份。
 2. cve、cwe 统一大写。
 3. 问题同时包含多个约束（例如年份 + 产品 + KEV）时，intent 优先取 "kev_priority"。
-4. 再次强调：只输出 JSON。"""
+4. 问题主语是产品、问的是"CWE 类型/弱点类型"时选 "cwe_by_product"；主语是 CWE 编号、问的是"影响哪些产品"时选 "products_by_cwe"。
+5. 再次强调：只输出 JSON。"""
 
 QUERY_PARSE_FEWSHOT: list[dict[str, str]] = [
     {
@@ -69,6 +72,48 @@ QUERY_PARSE_FEWSHOT: list[dict[str, str]] = [
                 "product": [],
                 "vendor": [],
                 "cwe": [],
+                "year": "",
+                "in_kev": None,
+                "hop_max": 2,
+                "need_cwe": False,
+            },
+            ensure_ascii=False,
+        ),
+    },
+    {
+        "role": "user",
+        "content": "Apache Tomcat 的漏洞分别属于哪些 CWE 类型？",
+    },
+    {
+        "role": "assistant",
+        "content": json.dumps(
+            {
+                "intent": "cwe_by_product",
+                "cve": [],
+                "product": ["Tomcat"],
+                "vendor": ["apache"],
+                "cwe": [],
+                "year": "",
+                "in_kev": None,
+                "hop_max": 2,
+                "need_cwe": True,
+            },
+            ensure_ascii=False,
+        ),
+    },
+    {
+        "role": "user",
+        "content": "CWE-502 这类漏洞影响了哪些产品？",
+    },
+    {
+        "role": "assistant",
+        "content": json.dumps(
+            {
+                "intent": "products_by_cwe",
+                "cve": [],
+                "product": [],
+                "vendor": [],
+                "cwe": ["CWE-502"],
                 "year": "",
                 "in_kev": None,
                 "hop_max": 2,

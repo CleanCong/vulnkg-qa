@@ -104,8 +104,21 @@ def format_path_triples(graph: GraphStore, path: Path) -> list[str]:
     return triples
 
 
-def cve_context_lines(graph: GraphStore, cve_id: str, max_products: int = 6) -> list[str]:
-    """CVE 节点的关键上下文（CWE、受影响产品与版本区间、KEV 状态），供作答与修复建议使用。"""
+def _short_product(graph: GraphStore, pid: str, max_len: int = 28) -> str:
+    node = graph.nodes.get(pid)
+    if node is None:
+        return pid
+    a = node.attrs
+    alias = (a.get("aliases") or [a.get("product", "")])[0] or a.get("product", "") or pid
+    alias = str(alias)
+    return alias if len(alias) <= max_len else alias[: max_len - 1] + "…"
+
+
+def cve_context_lines(graph: GraphStore, cve_id: str, max_products: int = 4) -> list[str]:
+    """CVE 节点的关键上下文（CWE、受影响产品与版本区间、KEV 状态），供作答与修复建议使用。
+
+    为控制提示词长度：产品最多列 4 个、产品名截断，只保留简称与版本区间。
+    """
     node = graph.nodes.get(cve_id)
     if node is None or node.type != NODE_CVE:
         return []
@@ -118,7 +131,7 @@ def cve_context_lines(graph: GraphStore, cve_id: str, max_products: int = 6) -> 
         parts = []
         for target, edge in prods[:max_products]:
             ranges = edge.attrs.get("ranges", "")
-            parts.append(f"{node_summary(graph, target)}" + (f" 版本 {ranges}" if ranges else ""))
+            parts.append(f"{_short_product(graph, target)}" + (f" {ranges}" if ranges else ""))
         more = f" 等共 {len(prods)} 个产品" if len(prods) > max_products else ""
         lines.append("受影响产品: " + "；".join(parts) + more)
     kev_edges = graph.out_neighbors(cve_id, REL_IN_KEV)
@@ -181,11 +194,15 @@ def build_positive_evidence(
     limit: int = 12,
 ) -> list[EvidenceItem]:
     items: list[EvidenceItem] = []
-    seen_endpoints: dict[str, str] = {}
+    seen_endpoints: set[str] = set()
     for p in paths:
         if len(items) >= limit:
             break
         endpoint = p.nodes[-1]
+        # 同一终点的多条路径只保留启发值最高（最先返回）的一条，避免提示词重复膨胀
+        if endpoint in seen_endpoints:
+            continue
+        seen_endpoints.add(endpoint)
         pid = f"P{len(items) + 1}"
         triples = format_path_triples(graph, p)
         summary = node_summary(graph, endpoint)
@@ -215,8 +232,6 @@ def build_positive_evidence(
             text=f"{pid}: " + "；".join(text_parts),
             extra_lines=extra,
         )
-        # 路由重复终点时仍保留（路径不同），但记录端点出现次数，便于提示词里说明
-        seen_endpoints[endpoint] = seen_endpoints.get(endpoint, 0) + 1
         items.append(item)
     return items
 

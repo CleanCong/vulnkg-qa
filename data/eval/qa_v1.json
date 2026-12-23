@@ -1,0 +1,2273 @@
+{
+  "version": "qa_v1",
+  "seed": 2024,
+  "n_total": 115,
+  "n_answerable": 100,
+  "n_unanswerable": 15,
+  "type_counts": {
+    "affected_products": 15,
+    "cve_cwe": 16,
+    "product_kev": 15,
+    "product_year": 15,
+    "cwe_products": 15,
+    "vendor_kev_year": 8,
+    "product_cwe": 16,
+    "unanswerable_unknown_cve": 5,
+    "unanswerable_year": 5,
+    "unanswerable_unknown_product": 3,
+    "unanswerable_unknown_cwe": 2
+  },
+  "items": [
+    {
+      "id": "q001",
+      "type": "affected_products",
+      "question": "CVE-2023-34034 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-34034",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:vmware:spring_security"
+      ],
+      "gold_names": [
+        "spring_security"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q002",
+      "type": "affected_products",
+      "question": "CVE-2024-38830 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2024-38830",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:vmware:aria_operations",
+        "product:vmware:cloud_foundation"
+      ],
+      "gold_names": [
+        "aria_operations",
+        "cloud_foundation"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q003",
+      "type": "affected_products",
+      "question": "CVE-2024-56512 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2024-56512",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:nifi"
+      ],
+      "gold_names": [
+        "apache nifi"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q004",
+      "type": "affected_products",
+      "question": "CVE-2024-36264 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2024-36264",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:submarine"
+      ],
+      "gold_names": [
+        "apache submarine"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q005",
+      "type": "affected_products",
+      "question": "CVE-2023-45348 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-45348",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:airflow"
+      ],
+      "gold_names": [
+        "airflow"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q006",
+      "type": "affected_products",
+      "question": "CVE-2023-48697 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-48697",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:eclipse:threadx_usbx"
+      ],
+      "gold_names": [
+        "threadx_usbx"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q007",
+      "type": "affected_products",
+      "question": "CVE-2022-45135 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2022-45135",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:cocoon"
+      ],
+      "gold_names": [
+        "cocoon"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q008",
+      "type": "affected_products",
+      "question": "CVE-2024-38808 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2024-38808",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:netapp:active_iq_unified_manager",
+        "product:netapp:oncommand_insight",
+        "product:vmware:spring_framework"
+      ],
+      "gold_names": [
+        "active_iq_unified_manager",
+        "oncommand_insight",
+        "spring_framework"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q009",
+      "type": "affected_products",
+      "question": "CVE-2023-37960 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-37960",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:jenkins:mathworks_polyspace"
+      ],
+      "gold_names": [
+        "mathworks_polyspace"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q010",
+      "type": "affected_products",
+      "question": "CVE-2023-32980 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-32980",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:jenkins:email_extension"
+      ],
+      "gold_names": [
+        "email_extension"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q011",
+      "type": "affected_products",
+      "question": "CVE-2023-5763 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-5763",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:eclipse:glassfish"
+      ],
+      "gold_names": [
+        "glassfish"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q012",
+      "type": "affected_products",
+      "question": "CVE-2022-47501 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2022-47501",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:ofbiz"
+      ],
+      "gold_names": [
+        "apache ofbiz"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q013",
+      "type": "affected_products",
+      "question": "CVE-2023-33004 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-33004",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:jenkins:tag_profiler"
+      ],
+      "gold_names": [
+        "tag_profiler"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q014",
+      "type": "affected_products",
+      "question": "CVE-2023-34149 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-34149",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:struts"
+      ],
+      "gold_names": [
+        "struts"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q015",
+      "type": "affected_products",
+      "question": "CVE-2023-24446 影响了哪些产品？",
+      "answerable": true,
+      "source": "CVE-2023-24446",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:jenkins:openid"
+      ],
+      "gold_names": [
+        "jenkins openid"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q016",
+      "type": "cve_cwe",
+      "question": "CVE-2023-51650 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-51650",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-862"
+      ],
+      "gold_names": [
+        "CWE-862"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q017",
+      "type": "cve_cwe",
+      "question": "CVE-2023-20883 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-20883",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-400"
+      ],
+      "gold_names": [
+        "CWE-400"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q018",
+      "type": "cve_cwe",
+      "question": "CVE-2024-23902 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-23902",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-352"
+      ],
+      "gold_names": [
+        "CWE-352"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q019",
+      "type": "cve_cwe",
+      "question": "CVE-2023-40546 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-40546",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-476"
+      ],
+      "gold_names": [
+        "CWE-476"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q020",
+      "type": "cve_cwe",
+      "question": "CVE-2023-27561 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-27561",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-706"
+      ],
+      "gold_names": [
+        "CWE-706"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q021",
+      "type": "cve_cwe",
+      "question": "CVE-2024-53949 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-53949",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-863"
+      ],
+      "gold_names": [
+        "CWE-863"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q022",
+      "type": "cve_cwe",
+      "question": "CVE-2023-35908 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-35908",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-863"
+      ],
+      "gold_names": [
+        "CWE-863"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q023",
+      "type": "cve_cwe",
+      "question": "CVE-2024-29733 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-29733",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-295"
+      ],
+      "gold_names": [
+        "CWE-295"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q024",
+      "type": "cve_cwe",
+      "question": "CVE-2024-54004 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-54004",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-22"
+      ],
+      "gold_names": [
+        "CWE-22"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q025",
+      "type": "cve_cwe",
+      "question": "CVE-2024-27138 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-27138",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-863"
+      ],
+      "gold_names": [
+        "CWE-863"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q026",
+      "type": "cve_cwe",
+      "question": "CVE-2024-0690 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-0690",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-116",
+        "CWE-117"
+      ],
+      "gold_names": [
+        "CWE-116",
+        "CWE-117"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q027",
+      "type": "cve_cwe",
+      "question": "CVE-2023-5632 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-5632",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-834"
+      ],
+      "gold_names": [
+        "CWE-834"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q028",
+      "type": "cve_cwe",
+      "question": "CVE-2024-1488 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2024-1488",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-276"
+      ],
+      "gold_names": [
+        "CWE-276"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q029",
+      "type": "cve_cwe",
+      "question": "CVE-2006-20001 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2006-20001",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-787"
+      ],
+      "gold_names": [
+        "CWE-787"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q030",
+      "type": "cve_cwe",
+      "question": "CVE-2023-4910 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-4910",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-668"
+      ],
+      "gold_names": [
+        "CWE-668"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q031",
+      "type": "cve_cwe",
+      "question": "CVE-2023-4759 属于什么 CWE 弱点类型？",
+      "answerable": true,
+      "source": "CVE-2023-4759",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-178",
+        "CWE-59"
+      ],
+      "gold_names": [
+        "CWE-178",
+        "CWE-59"
+      ],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q032",
+      "type": "product_kev",
+      "question": "jboss_core_services 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:redhat:jboss_core_services",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q033",
+      "type": "product_kev",
+      "question": "apache tomcat 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:apache:tomcat",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487",
+        "CVE-2023-45648"
+      ],
+      "gold_names": [
+        "CVE-2023-44487",
+        "CVE-2023-45648"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q034",
+      "type": "product_kev",
+      "question": "codeready_linux_builder_for_arm64 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:redhat:codeready_linux_builder_for_arm64",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-4911"
+      ],
+      "gold_names": [
+        "CVE-2023-4911"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q035",
+      "type": "product_kev",
+      "question": "build_of_optaplanner 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:redhat:build_of_optaplanner",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q036",
+      "type": "product_kev",
+      "question": "esxi 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:vmware:esxi",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-37085"
+      ],
+      "gold_names": [
+        "CVE-2024-37085"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q037",
+      "type": "product_kev",
+      "question": "nghttp2 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:nghttp2:nghttp2",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q038",
+      "type": "product_kev",
+      "question": "http2 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:golang:http2",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q039",
+      "type": "product_kev",
+      "question": "prime_network_registrar 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:cisco:prime_network_registrar",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q040",
+      "type": "product_kev",
+      "question": "ultra_cloud_core_-_serving_gateway_function 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:cisco:ultra_cloud_core_-_serving_gateway_function",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q041",
+      "type": "product_kev",
+      "question": "varnish_cache 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:varnish_cache_project:varnish_cache",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q042",
+      "type": "product_kev",
+      "question": "migration_toolkit_for_applications 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:redhat:migration_toolkit_for_applications",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q043",
+      "type": "product_kev",
+      "question": "http 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:ietf:http",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q044",
+      "type": "product_kev",
+      "question": "enterprise_linux_for_power_little_endian 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:redhat:enterprise_linux_for_power_little_endian",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2019-8720",
+        "CVE-2023-4911"
+      ],
+      "gold_names": [
+        "CVE-2019-8720",
+        "CVE-2023-4911"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q045",
+      "type": "product_kev",
+      "question": "big-ip_ddos_hybrid_defender 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:f5:big-ip_ddos_hybrid_defender",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q046",
+      "type": "product_kev",
+      "question": "crosswork_data_gateway 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "product:cisco:crosswork_data_gateway",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "in_kev": true
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q047",
+      "type": "product_year",
+      "question": "docker-build-step 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:jenkins:docker-build-step",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-2215",
+        "CVE-2024-2216"
+      ],
+      "gold_names": [
+        "CVE-2024-2215",
+        "CVE-2024-2216"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q048",
+      "type": "product_year",
+      "question": "linux_kernel 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:linux:linux_kernel",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-0179",
+        "CVE-2023-4732",
+        "CVE-2023-5633"
+      ],
+      "gold_names": [
+        "CVE-2023-0179",
+        "CVE-2023-4732",
+        "CVE-2023-5633"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q049",
+      "type": "product_year",
+      "question": "libvirt 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:redhat:libvirt",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-2700",
+        "CVE-2023-3750"
+      ],
+      "gold_names": [
+        "CVE-2023-2700",
+        "CVE-2023-3750"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q050",
+      "type": "product_year",
+      "question": "enterprise_linux_server_tus 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:redhat:enterprise_linux_server_tus",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-3758",
+        "CVE-2023-5455",
+        "CVE-2023-6356",
+        "CVE-2023-6535",
+        "CVE-2023-6536",
+        "CVE-2024-1062",
+        "CVE-2024-1488",
+        "CVE-2024-9675"
+      ],
+      "gold_names": [
+        "CVE-2023-3758",
+        "CVE-2023-5455",
+        "CVE-2023-6356",
+        "CVE-2023-6535",
+        "CVE-2023-6536",
+        "CVE-2024-1062",
+        "CVE-2024-1488",
+        "CVE-2024-9675"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q051",
+      "type": "product_year",
+      "question": "pipeline_restful_api 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:jenkins:pipeline_restful_api",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-37957"
+      ],
+      "gold_names": [
+        "CVE-2023-37957"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q052",
+      "type": "product_year",
+      "question": "c800_firmware 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:netapp:c800_firmware",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-6387"
+      ],
+      "gold_names": [
+        "CVE-2024-6387"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q053",
+      "type": "product_year",
+      "question": "Isolation segment 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:vmware:isolation_segment",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-20891"
+      ],
+      "gold_names": [
+        "CVE-2023-20891"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q054",
+      "type": "product_year",
+      "question": "apache kafka 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:apache:kafka",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-27309",
+        "CVE-2024-31141",
+        "CVE-2024-56128"
+      ],
+      "gold_names": [
+        "CVE-2024-27309",
+        "CVE-2024-31141",
+        "CVE-2024-56128"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q055",
+      "type": "product_year",
+      "question": "openj9 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:eclipse:openj9",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-2597",
+        "CVE-2023-5676"
+      ],
+      "gold_names": [
+        "CVE-2023-2597",
+        "CVE-2023-5676"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q056",
+      "type": "product_year",
+      "question": "ansible_developer 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:redhat:ansible_developer",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-0690",
+        "CVE-2024-10033"
+      ],
+      "gold_names": [
+        "CVE-2024-0690",
+        "CVE-2024-10033"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q057",
+      "type": "product_year",
+      "question": "apache-airflow-providers-smtp 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:apache:apache-airflow-providers-smtp",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-39441"
+      ],
+      "gold_names": [
+        "CVE-2023-39441"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q058",
+      "type": "product_year",
+      "question": "jboss_enterprise_application_platform_expansion_pack 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:redhat:jboss_enterprise_application_platform_expansion_pack",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-4503"
+      ],
+      "gold_names": [
+        "CVE-2023-4503"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q059",
+      "type": "product_year",
+      "question": "eclipse_dataspace_components 在 2024 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:eclipse:eclipse_dataspace_components",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-8642",
+        "CVE-2024-9202"
+      ],
+      "gold_names": [
+        "CVE-2024-8642",
+        "CVE-2024-9202"
+      ],
+      "constraints": {
+        "year": "2024"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q060",
+      "type": "product_year",
+      "question": "node_maintenance_operator 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:redhat:node_maintenance_operator",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q061",
+      "type": "product_year",
+      "question": "consul_kv_builder 在 2023 年发布了哪些漏洞？",
+      "answerable": true,
+      "source": "product:jenkins:consul_kv_builder",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-30530",
+        "CVE-2023-30531"
+      ],
+      "gold_names": [
+        "CVE-2023-30530",
+        "CVE-2023-30531"
+      ],
+      "constraints": {
+        "year": "2023"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q062",
+      "type": "cwe_products",
+      "question": "CWE-697 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-697",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:nifi",
+        "product:apache:openmeetings",
+        "product:jenkins:azure_ad",
+        "product:jenkins:github_branch_source",
+        "product:jenkins:gogs",
+        "product:jenkins:google_login",
+        "product:jenkins:msteams_webhook_trigger",
+        "product:jenkins:multibranch_scan_webhook_trigger",
+        "product:jenkins:zanata"
+      ],
+      "gold_names": [
+        "apache nifi",
+        "apache openmeetings",
+        "azure_ad",
+        "github_branch_source",
+        "gogs",
+        "google_login",
+        "msteams_webhook_trigger",
+        "multibranch_scan_webhook_trigger",
+        "zanata"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q063",
+      "type": "cwe_products",
+      "question": "CWE-617 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-617",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:redhat:enterprise_linux",
+        "product:redhat:libnbd"
+      ],
+      "gold_names": [
+        "enterprise_linux",
+        "libnbd"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q064",
+      "type": "cwe_products",
+      "question": "CWE-250 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-250",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:airflow",
+        "product:vmware:cloud_foundation",
+        "product:vmware:vcenter_server"
+      ],
+      "gold_names": [
+        "airflow",
+        "cloud_foundation",
+        "vcenter_server"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q065",
+      "type": "cwe_products",
+      "question": "CWE-834 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-834",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:sling_resource_merger",
+        "product:eclipse:mosquitto",
+        "product:eclipse:parsson"
+      ],
+      "gold_names": [
+        "Eclipse Mosquitto",
+        "parsson",
+        "sling_resource_merger"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q066",
+      "type": "cwe_products",
+      "question": "CWE-693 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-693",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:jenkins:email_extension",
+        "product:jenkins:script_security",
+        "product:redhat:openshift_container_platform",
+        "product:redhat:openshift_container_platform_for_arm64",
+        "product:redhat:openshift_container_platform_for_linuxone",
+        "product:redhat:openshift_container_platform_for_power",
+        "product:redhat:openshift_container_platform_ibm_z_systems"
+      ],
+      "gold_names": [
+        "email_extension",
+        "jenkins script_security",
+        "openshift_container_platform",
+        "openshift_container_platform_for_arm64",
+        "openshift_container_platform_for_linuxone",
+        "openshift_container_platform_for_power",
+        "openshift_container_platform_ibm_z_systems"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q067",
+      "type": "cwe_products",
+      "question": "CWE-366 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-366",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:linux:linux_kernel",
+        "product:redhat:codeready_linux_builder",
+        "product:redhat:codeready_linux_builder_for_arm64",
+        "product:redhat:codeready_linux_builder_for_power_little_endian",
+        "product:redhat:enterprise_linux",
+        "product:redhat:enterprise_linux_for_arm_64",
+        "product:redhat:enterprise_linux_for_ibm_z_systems",
+        "product:redhat:enterprise_linux_for_power_little_endian",
+        "product:redhat:enterprise_linux_for_real_time",
+        "product:redhat:enterprise_linux_for_real_time_for_nfv"
+      ],
+      "gold_names": [
+        "codeready_linux_builder",
+        "codeready_linux_builder_for_arm64",
+        "codeready_linux_builder_for_power_little_endian",
+        "enterprise_linux",
+        "enterprise_linux_for_arm_64",
+        "enterprise_linux_for_ibm_z_systems",
+        "enterprise_linux_for_power_little_endian",
+        "enterprise_linux_for_real_time",
+        "enterprise_linux_for_real_time_for_nfv",
+        "linux_kernel"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q068",
+      "type": "cwe_products",
+      "question": "CWE-1188 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-1188",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:activemq",
+        "product:apache:inlong",
+        "product:apache:openoffice",
+        "product:apache:solr",
+        "product:apache:superset"
+      ],
+      "gold_names": [
+        "activemq",
+        "apache inlong",
+        "apache solr",
+        "apache superset",
+        "openoffice"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q069",
+      "type": "cwe_products",
+      "question": "CWE-789 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-789",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:eclipse:mosquitto",
+        "product:redhat:jboss_enterprise_application_platform",
+        "product:redhat:jboss_enterprise_application_platform_text-only_advisories",
+        "product:redhat:openshift_container_platform",
+        "product:redhat:openshift_container_platform_for_ibm_linuxone",
+        "product:redhat:openshift_container_platform_for_power",
+        "product:redhat:single_sign-on",
+        "product:redhat:undertow"
+      ],
+      "gold_names": [
+        "Eclipse Mosquitto",
+        "jboss_enterprise_application_platform",
+        "jboss_enterprise_application_platform_text-only_advisories",
+        "openshift_container_platform",
+        "openshift_container_platform_for_ibm_linuxone",
+        "openshift_container_platform_for_power",
+        "single_sign-on",
+        "undertow"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q070",
+      "type": "cwe_products",
+      "question": "CWE-523 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-523",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:tomcat",
+        "product:jberet:jberet",
+        "product:redhat:jboss_enterprise_application_platform"
+      ],
+      "gold_names": [
+        "apache tomcat",
+        "jberet",
+        "jboss_enterprise_application_platform"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q071",
+      "type": "cwe_products",
+      "question": "CWE-284 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-284",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:airflow",
+        "product:apache:hertzbeat",
+        "product:apache:hugegraph",
+        "product:candlepinproject:candlepin",
+        "product:dromara:sa-token",
+        "product:jenkins:kubernetes_credentials_provider",
+        "product:redhat:satellite",
+        "product:vmware:spring_security",
+        "product:vmware:vrealize_log_insight"
+      ],
+      "gold_names": [
+        "Apache HertzBeat",
+        "airflow",
+        "candlepin",
+        "dromara sa-token",
+        "hugegraph",
+        "kubernetes_credentials_provider",
+        "satellite",
+        "spring_security",
+        "vrealize_log_insight"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q072",
+      "type": "cwe_products",
+      "question": "CWE-252 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-252",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:traffic_server",
+        "product:redhat:enterprise_linux",
+        "product:redhat:libnbd"
+      ],
+      "gold_names": [
+        "apache traffic_server",
+        "enterprise_linux",
+        "libnbd"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q073",
+      "type": "cwe_products",
+      "question": "CWE-639 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-639",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:inlong",
+        "product:apache:streampark",
+        "product:apache:zookeeper",
+        "product:debian:debian_linux"
+      ],
+      "gold_names": [
+        "apache inlong",
+        "apache streampark",
+        "apache zookeeper",
+        "debian_linux"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q074",
+      "type": "cwe_products",
+      "question": "CWE-305 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-305",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:eclipse:eclipse_dataspace_components",
+        "product:openstack:barbican",
+        "product:redhat:openshift_ai",
+        "product:redhat:openshift_data_science",
+        "product:redhat:openstack",
+        "product:redhat:openstack_for_ibm_power",
+        "product:redhat:openstack_platform",
+        "product:redhat:quay",
+        "product:vmware:cloud_foundation",
+        "product:vmware:esxi"
+      ],
+      "gold_names": [
+        "barbican",
+        "cloud_foundation",
+        "eclipse_dataspace_components",
+        "esxi",
+        "openshift_ai",
+        "openshift_data_science",
+        "openstack",
+        "openstack_for_ibm_power",
+        "openstack_platform",
+        "quay"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q075",
+      "type": "cwe_products",
+      "question": "CWE-130 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-130",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:debian:debian_linux",
+        "product:eclipse:jetty"
+      ],
+      "gold_names": [
+        "debian_linux",
+        "eclipse jetty"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q076",
+      "type": "cwe_products",
+      "question": "CWE-281 这类漏洞影响了哪些产品？",
+      "answerable": true,
+      "source": "CWE-281",
+      "entity_kind": "product",
+      "gold_ids": [
+        "product:apache:airflow",
+        "product:jenkins:bitbucket_branch_source",
+        "product:jenkins:role-based_authorization_strategy",
+        "product:jenkins:ssh2_easy",
+        "product:vmware:spring_security"
+      ],
+      "gold_names": [
+        "airflow",
+        "bitbucket_branch_source",
+        "role-based_authorization_strategy",
+        "spring_security",
+        "ssh2_easy"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q077",
+      "type": "vendor_kev_year",
+      "question": "2023 年有哪些影响 apache 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:apache",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-27524",
+        "CVE-2023-33246",
+        "CVE-2023-44487",
+        "CVE-2023-45648",
+        "CVE-2023-46604"
+      ],
+      "gold_names": [
+        "CVE-2023-27524",
+        "CVE-2023-33246",
+        "CVE-2023-44487",
+        "CVE-2023-45648",
+        "CVE-2023-46604"
+      ],
+      "constraints": {
+        "year": "2023",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "apache"
+      }
+    },
+    {
+      "id": "q078",
+      "type": "vendor_kev_year",
+      "question": "2023 年有哪些影响 redhat 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:redhat",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2019-8720",
+        "CVE-2023-44487",
+        "CVE-2023-4911"
+      ],
+      "gold_names": [
+        "CVE-2019-8720",
+        "CVE-2023-44487",
+        "CVE-2023-4911"
+      ],
+      "constraints": {
+        "year": "2023",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "redhat"
+      }
+    },
+    {
+      "id": "q079",
+      "type": "vendor_kev_year",
+      "question": "2024 年有哪些影响 apache 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:apache",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-27348",
+        "CVE-2024-32113",
+        "CVE-2024-38474",
+        "CVE-2024-38475",
+        "CVE-2024-38856",
+        "CVE-2024-45195"
+      ],
+      "gold_names": [
+        "CVE-2024-27348",
+        "CVE-2024-32113",
+        "CVE-2024-38474",
+        "CVE-2024-38475",
+        "CVE-2024-38856",
+        "CVE-2024-45195"
+      ],
+      "constraints": {
+        "year": "2024",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "apache"
+      }
+    },
+    {
+      "id": "q080",
+      "type": "vendor_kev_year",
+      "question": "2024 年有哪些影响 jenkins 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:jenkins",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-23897"
+      ],
+      "gold_names": [
+        "CVE-2024-23897"
+      ],
+      "constraints": {
+        "year": "2024",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "jenkins"
+      }
+    },
+    {
+      "id": "q081",
+      "type": "vendor_kev_year",
+      "question": "2023 年有哪些影响 eclipse 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:eclipse",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "year": "2023",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "eclipse"
+      }
+    },
+    {
+      "id": "q082",
+      "type": "vendor_kev_year",
+      "question": "2023 年有哪些影响 vmware 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:vmware",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-20867",
+        "CVE-2023-20887",
+        "CVE-2023-34048"
+      ],
+      "gold_names": [
+        "CVE-2023-20867",
+        "CVE-2023-20887",
+        "CVE-2023-34048"
+      ],
+      "constraints": {
+        "year": "2023",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "vmware"
+      }
+    },
+    {
+      "id": "q083",
+      "type": "vendor_kev_year",
+      "question": "2024 年有哪些影响 vmware 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:vmware",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2024-37079",
+        "CVE-2024-37085",
+        "CVE-2024-38812",
+        "CVE-2024-38813"
+      ],
+      "gold_names": [
+        "CVE-2024-37079",
+        "CVE-2024-37085",
+        "CVE-2024-38812",
+        "CVE-2024-38813"
+      ],
+      "constraints": {
+        "year": "2024",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "vmware"
+      }
+    },
+    {
+      "id": "q084",
+      "type": "vendor_kev_year",
+      "question": "2023 年有哪些影响 jenkins 的、已列入 CISA KEV 的漏洞？",
+      "answerable": true,
+      "source": "vendor:jenkins",
+      "entity_kind": "cve",
+      "gold_ids": [
+        "CVE-2023-44487"
+      ],
+      "gold_names": [
+        "CVE-2023-44487"
+      ],
+      "constraints": {
+        "year": "2023",
+        "in_kev": true
+      },
+      "max_hops": 2,
+      "meta": {
+        "vendor": "jenkins"
+      }
+    },
+    {
+      "id": "q085",
+      "type": "product_cwe",
+      "question": "openvswitch 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:openvswitch:openvswitch",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-345"
+      ],
+      "gold_names": [
+        "CWE-345"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q086",
+      "type": "product_cwe",
+      "question": "eclipse_dataspace_components 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:eclipse:eclipse_dataspace_components",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-287",
+        "CWE-303",
+        "CWE-305",
+        "CWE-862"
+      ],
+      "gold_names": [
+        "CWE-287",
+        "CWE-303",
+        "CWE-305",
+        "CWE-862"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q087",
+      "type": "product_cwe",
+      "question": "rabbitmq_consumer 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:jenkins:rabbitmq_consumer",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-352",
+        "CWE-862"
+      ],
+      "gold_names": [
+        "CWE-352",
+        "CWE-862"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q088",
+      "type": "product_cwe",
+      "question": "thycotic_secret_server 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:jenkins:thycotic_secret_server",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-862"
+      ],
+      "gold_names": [
+        "CWE-862"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q089",
+      "type": "product_cwe",
+      "question": "integration_camel_for_spring_boot 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:redhat:integration_camel_for_spring_boot",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-400",
+        "CWE-918"
+      ],
+      "gold_names": [
+        "CWE-400",
+        "CWE-918"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q090",
+      "type": "product_cwe",
+      "question": "enterprise_linux_for_eus 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:redhat:enterprise_linux_for_eus",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-416"
+      ],
+      "gold_names": [
+        "CWE-416"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q091",
+      "type": "product_cwe",
+      "question": "http2 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:kazu-yamamoto:http2",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-400"
+      ],
+      "gold_names": [
+        "CWE-400"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q092",
+      "type": "product_cwe",
+      "question": "big-ip_domain_name_system 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:f5:big-ip_domain_name_system",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-400"
+      ],
+      "gold_names": [
+        "CWE-400"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q093",
+      "type": "product_cwe",
+      "question": "crap4j 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:jenkins:crap4j",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-611"
+      ],
+      "gold_names": [
+        "CWE-611"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q094",
+      "type": "product_cwe",
+      "question": "ovirt-engine 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:ovirt:ovirt-engine",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-312"
+      ],
+      "gold_names": [
+        "CWE-312"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q095",
+      "type": "product_cwe",
+      "question": "a150_firmware 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:netapp:a150_firmware",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-362",
+        "CWE-364"
+      ],
+      "gold_names": [
+        "CWE-362",
+        "CWE-364"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q096",
+      "type": "product_cwe",
+      "question": "IBM Robotic Process Automation for Cloud Pak 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:ibm:robotic_process_automation_for_cloud_pak",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-200",
+        "CWE-287",
+        "CWE-312",
+        "CWE-532",
+        "CWE-613"
+      ],
+      "gold_names": [
+        "CWE-200",
+        "CWE-287",
+        "CWE-312",
+        "CWE-532",
+        "CWE-613"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q097",
+      "type": "product_cwe",
+      "question": "candlepin 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:candlepinproject:candlepin",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-284",
+        "CWE-863"
+      ],
+      "gold_names": [
+        "CWE-284",
+        "CWE-863"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q098",
+      "type": "product_cwe",
+      "question": "vrealize_log_insight 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:vmware:vrealize_log_insight",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-200",
+        "CWE-22",
+        "CWE-284",
+        "CWE-502"
+      ],
+      "gold_names": [
+        "CWE-200",
+        "CWE-22",
+        "CWE-284",
+        "CWE-502"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q099",
+      "type": "product_cwe",
+      "question": "jberet 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:jberet:jberet",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-200",
+        "CWE-523"
+      ],
+      "gold_names": [
+        "CWE-200",
+        "CWE-523"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q100",
+      "type": "product_cwe",
+      "question": "device-mapper-multipath 的漏洞分别属于哪些 CWE 类型？",
+      "answerable": true,
+      "source": "product:redhat:device-mapper-multipath",
+      "entity_kind": "cwe",
+      "gold_ids": [
+        "CWE-285"
+      ],
+      "gold_names": [
+        "CWE-285"
+      ],
+      "constraints": {},
+      "max_hops": 2,
+      "meta": {}
+    },
+    {
+      "id": "q101",
+      "type": "unanswerable_unknown_cve",
+      "question": "CVE-2099-9001 影响了哪些产品？",
+      "answerable": false,
+      "source": "CVE-2099-9001",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q102",
+      "type": "unanswerable_unknown_cve",
+      "question": "CVE-2099-9002 影响了哪些产品？",
+      "answerable": false,
+      "source": "CVE-2099-9002",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q103",
+      "type": "unanswerable_unknown_cve",
+      "question": "CVE-2099-9003 影响了哪些产品？",
+      "answerable": false,
+      "source": "CVE-2099-9003",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q104",
+      "type": "unanswerable_unknown_cve",
+      "question": "CVE-2099-9004 影响了哪些产品？",
+      "answerable": false,
+      "source": "CVE-2099-9004",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q105",
+      "type": "unanswerable_unknown_cve",
+      "question": "CVE-2099-9005 影响了哪些产品？",
+      "answerable": false,
+      "source": "CVE-2099-9005",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q106",
+      "type": "unanswerable_year",
+      "question": "virtualization_host 在 2021 年发布了哪些漏洞？",
+      "answerable": false,
+      "source": "product:redhat:virtualization_host",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {
+        "year": "2021"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q107",
+      "type": "unanswerable_year",
+      "question": "airflow_spark_provider 在 2021 年发布了哪些漏洞？",
+      "answerable": false,
+      "source": "product:apache:airflow_spark_provider",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {
+        "year": "2021"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q108",
+      "type": "unanswerable_year",
+      "question": "apache spark 在 2021 年发布了哪些漏洞？",
+      "answerable": false,
+      "source": "product:apache:spark",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {
+        "year": "2021"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q109",
+      "type": "unanswerable_year",
+      "question": "archiver 在 2021 年发布了哪些漏洞？",
+      "answerable": false,
+      "source": "product:mholt:archiver",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {
+        "year": "2021"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q110",
+      "type": "unanswerable_year",
+      "question": "clustered_data_ontap 在 2021 年发布了哪些漏洞？",
+      "answerable": false,
+      "source": "product:netapp:clustered_data_ontap",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {
+        "year": "2021"
+      },
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q111",
+      "type": "unanswerable_unknown_product",
+      "question": "组件 FooBarServer1 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": false,
+      "source": "FooBarServer1",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q112",
+      "type": "unanswerable_unknown_product",
+      "question": "组件 FooBarServer2 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": false,
+      "source": "FooBarServer2",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q113",
+      "type": "unanswerable_unknown_product",
+      "question": "组件 FooBarServer3 有哪些已列入 CISA KEV 的漏洞？",
+      "answerable": false,
+      "source": "FooBarServer3",
+      "entity_kind": "cve",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q114",
+      "type": "unanswerable_unknown_cwe",
+      "question": "CWE-9991 这类漏洞影响了哪些产品？",
+      "answerable": false,
+      "source": "CWE-9991",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    },
+    {
+      "id": "q115",
+      "type": "unanswerable_unknown_cwe",
+      "question": "CWE-9992 这类漏洞影响了哪些产品？",
+      "answerable": false,
+      "source": "CWE-9992",
+      "entity_kind": "product",
+      "gold_ids": [],
+      "gold_names": [],
+      "constraints": {},
+      "max_hops": 1,
+      "meta": {}
+    }
+  ]
+}

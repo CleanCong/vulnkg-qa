@@ -133,6 +133,36 @@ def build_plan(graph: GraphStore, parsed: ParsedQuery, linking: LinkingResult, q
             constraints=constraints,
         )
 
+    # ---- 意图 2b：给定产品问其漏洞的 CWE 类型（2 跳：产品 <- CVE -> CWE） ----
+    if parsed.intent == "cwe_by_product":
+        if src_type not in (NODE_PRODUCT, NODE_VENDOR):
+            return ExecutionPlan(supported=False, note="未能在图谱中定位问题里的产品/厂商，无法查询其漏洞的 CWE 类型。")
+        return ExecutionPlan(
+            supported=True,
+            note="从产品反向 AFFECTS 到漏洞，再正向 HAS_CWE 汇总弱点类型（2 跳）",
+            source=src,
+            target_type=NODE_CWE,
+            max_hops=2 if src_type == NODE_PRODUCT else 3,
+            target_candidates=_ids_by_type(graph, NODE_CWE),
+            context=ctx_for(NODE_CWE),
+            constraints=constraints,
+        )
+
+    # ---- 意图 2c：给定 CWE 问受影响产品（2 跳：CWE <- CVE -> 产品） ----
+    if parsed.intent == "products_by_cwe":
+        if src_type != NODE_CWE:
+            return ExecutionPlan(supported=False, note="未能在图谱中定位问题里的 CWE 编号，无法查询受影响产品。")
+        return ExecutionPlan(
+            supported=True,
+            note="从 CWE 反向 HAS_CWE 到漏洞，再正向 AFFECTS 到产品（2 跳）",
+            source=src,
+            target_type=NODE_PRODUCT,
+            max_hops=2,
+            target_candidates=_ids_by_type(graph, NODE_PRODUCT),
+            context=ctx_for(NODE_PRODUCT),
+            constraints=constraints,
+        )
+
     # ---- 意图 3：给定产品/厂商问漏洞 ----
     if parsed.intent == "cves_by_product":
         if src_type not in (NODE_PRODUCT, NODE_VENDOR):
@@ -186,6 +216,13 @@ def build_plan(graph: GraphStore, parsed: ParsedQuery, linking: LinkingResult, q
             return ExecutionPlan(
                 supported=False,
                 note="图谱中没有同时满足年份/KEV/CWE 等约束的漏洞。",
+                constraints=constraints,
+            )
+        # 问题提到了产品/厂商/CWE/CVE 却链接不到图谱实体：必须拒答，不能退化成"只按年份/KEV 查全库"
+        if src is None and (parsed.product or parsed.vendor or parsed.cwe or parsed.cve):
+            return ExecutionPlan(
+                supported=False,
+                note="问题中提到的产品/厂商/CWE/CVE 未能在图谱中定位，无法按实体约束检索。",
                 constraints=constraints,
             )
         if src is not None:

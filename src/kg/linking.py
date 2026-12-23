@@ -84,6 +84,19 @@ def _product_match_score(term: str, product_node) -> tuple[float, str]:
     return best, matched
 
 
+def _known_vendor_names(graph: GraphStore) -> set[str]:
+    names: set[str] = set()
+    for node in graph.nodes.values():
+        if node.type == NODE_VENDOR:
+            names.add(_norm(node.attrs.get("name") or node.id.split(":", 1)[-1]))
+        elif node.type == NODE_PRODUCT:
+            v = node.attrs.get("vendor")
+            if v:
+                names.add(_norm(v))
+    names.discard("")
+    return names
+
+
 def _match_products(graph: GraphStore, terms: list[str], question: str, limit: int = 3) -> list[LinkedEntity]:
     terms = [t for t in terms if t and t.strip()]
     scored: dict[str, tuple[float, str]] = {}
@@ -142,13 +155,21 @@ def link_entities(graph: GraphStore, parsed: ParsedQuery, question: str) -> Link
             if graph.has_node(wid) and graph.nodes[wid].type == NODE_CWE:
                 entities.append(LinkedEntity(wid, NODE_CWE, 0.95, "text_scan_cwe"))
 
-    # 2) 产品名
-    product_terms = list(parsed.product or [])
+    # 2) 产品名（若某个"产品名"实际是已知厂商名，如 apache/redhat/vmware，则按厂商处理）
+    vendor_norm = _known_vendor_names(graph)
+    product_terms: list[str] = []
+    vendor_like: list[str] = []
+    for term in parsed.product or []:
+        if _norm(term) in vendor_norm:
+            vendor_like.append(term)
+        else:
+            product_terms.append(term)
     products = _match_products(graph, product_terms, question)
     entities.extend(products)
 
-    # 3) 厂商：显式 vendor 字段，或产品匹配到的产品所属厂商
+    # 3) 厂商：显式 vendor 字段、被识别为厂商的产品名、或产品匹配到的产品所属厂商
     vendor_terms = [v.strip().lower() for v in (parsed.vendor or []) if v and v.strip()]
+    vendor_terms.extend(v.strip().lower() for v in vendor_like)
     if products:
         for p in products[:1]:
             vendor_terms.append(str(graph.nodes[p.node_id].attrs.get("vendor", "")).lower())

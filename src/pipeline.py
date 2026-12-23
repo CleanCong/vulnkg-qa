@@ -1,7 +1,7 @@
-"""端到端问答管线（M3）：解析 → 链接 → 规划 → 路径搜索 → 证据 + 反例 → 受约束作答 → 实体落证 → 拒答策略。
+"""端到端问答管线（M3/M4）：解析 → 链接 → 规划 → 路径搜索 → 证据+反例 → 受约束作答 → 实体落证 → 拒答策略。
 
-输入自然语言问题，输出结构化 JSON（答案、引用路径、置信度、是否拒答、证据子图、诊断信息）。
-每个环节的耗时与展开数都会记录下来，供前端展示与 M4 实验统计。
+- analyze()：完成到"证据与反例"为止的检索阶段，返回结构化中间结果（M4 消融实验复用）。
+- answer()：在 analyze() 基础上做受约束作答、落证校验与拒答，返回完整 JSON。
 """
 
 from __future__ import annotations
@@ -95,7 +95,7 @@ class VulnKGPipeline:
             }
         return self._strategies
 
-    # ------------------------------------------------------------------ 辅助
+    # ------------------------------------------------------------------ 工具
     @staticmethod
     def _base_result(
         question: str,
@@ -138,8 +138,21 @@ class VulnKGPipeline:
             result["flags"].append(flag)
         return result
 
-    # ------------------------------------------------------------------ 主流程
-    def answer(
+    def _finish_plan_refusal(self, result: dict[str, Any], reason: str, t0: float, flag: str = "unsupported") -> dict[str, Any]:
+        result = self._finish_refusal(result, reason, flag)
+        result["timings"]["total_ms"] = round((time.perf_counter() - t0) * 1000, 2)
+        result["diagnostics"] = {
+            "answer_source": "none",
+            "search_expanded": 0,
+            "n_evidence": 0,
+            "n_negatives": 0,
+            "llm": None,
+            "graph": {"nodes": self.graph.num_nodes, "edges": self.graph.num_edges},
+        }
+        return result
+
+    # ------------------------------------------------------------------ 检索分析
+    def analyze(
         self,
         question: str,
         *,
@@ -148,6 +161,7 @@ class VulnKGPipeline:
         model: str | None = None,
         max_evidence: int | None = None,
     ) -> dict[str, Any]:
+        """执行解析、链接、规划、搜索、证据与反例构建；返回中间结果（不调用作答 LLM）。"""
         q = (question or "").strip()
         t0 = time.perf_counter()
         timings: dict[str, float] = {}
@@ -163,12 +177,13 @@ class VulnKGPipeline:
             parsed = ParsedQuery(source="rules")
             linking = LinkingResult()
             plan = ExecutionPlan(supported=False, note="问题为空。")
-            result = self._base_result(q, parsed, linking, plan, strat_name, timings, flags)
-            result = self._finish_refusal(result, "问题为空，请输入自然语言问题。", "empty_question")
-            result["timings"]["total_ms"] = round((time.perf_counter() - t0) * 1000, 2)
-            return result
+            base = self._base_result(q, parsed, linking, plan, strat_name, timings, flags)
+            return {
+                "question": q, "parsed": parsed, "linking": linking, "plan": plan, "strategy": strat_name,
+                "search_res": None, "items": [], "negatives": [], "timings": timings, "flags": flags,
+                "base_result": base, "t0": t0, "early_refusal": ("问题为空，请输入自然语言问题。", "empty_question"),
+            }
 
-        # 1) 查询解析（LLM 或规则；use_llm=False 或没有客户端时只用规则）
         tp = time.perf_counter()
         client_for_parse = self.llm if (use_llm and self.llm is not None) else None
         parsed = parse_query(q, client_for_parse, use_llm=use_llm and client_for_parse is not None, model=model)
@@ -176,20 +191,21 @@ class VulnKGPipeline:
         if parsed.source == "rules_fallback":
             flags.append("parse_fallback_to_rules")
 
-        # 2) 实体链接
         tl = time.perf_counter()
         linking = link_entities(self.graph, parsed, q)
         timings["link_ms"] = round((time.perf_counter() - tl) * 1000, 2)
 
-        # 3) 执行规划
         plan = build_plan(self.graph, parsed, linking, q)
-        result = self._base_result(q, parsed, linking, plan, strat_name, timings, flags)
+        base = self._base_result(q, parsed, linking, plan, strat_name, timings, flags)
 
         if not plan.supported or not plan.source or not self.graph.has_node(plan.source):
             note = plan.note or "无法为该问题生成可执行的检索计划。"
-            return self._finish_plan_refusal(result, note, t0)
+            return {
+                "question": q, "parsed": parsed, "linking": linking, "plan": plan, "strategy": strat_name,
+                "search_res": None, "items": [], "negatives": [], "timings": timings, "flags": flags,
+                "base_result": base, "t0": t0, "early_refusal": (note, "unsupported"),
+            }
 
-        # 4) 路径搜索
         ts = time.perf_counter()
         strategy_obj = strategies[strat_name]
         search_res: SearchResult = strategy_obj.search(
@@ -198,32 +214,60 @@ class VulnKGPipeline:
             plan.target_candidates,
             max_hops=plan.max_hops,
             max_expansions=self.config.max_expansions,
-            max_paths=max(limit, 1),
+            max_paths=max(limit * 4, 24),  # 多取路径，证据阶段按终点去重后再截到 limit
             direction=plan.direction,
             context=plan.context,
         )
         timings["search_ms"] = round((time.perf_counter() - ts) * 1000, 2)
 
-        # 5) 证据与反例
         te = time.perf_counter()
         items: list[EvidenceItem] = build_positive_evidence(self.graph, search_res.paths, plan.target_type, limit=limit)
         valid_ids = set(plan.target_candidates)
         negatives: list[NegativeItem] = build_negatives(self.graph, parsed, plan.source, valid_ids, limit=self.config.max_negative)
         timings["evidence_ms"] = round((time.perf_counter() - te) * 1000, 2)
 
-        result["evidence"] = [it.to_dict() for it in items]
-        result["negatives"] = [n.to_dict() for n in negatives]
-        result["subgraph"] = build_subgraph(self.graph, items)
+        base["evidence"] = [it.to_dict() for it in items]
+        base["negatives"] = [n.to_dict() for n in negatives]
+        base["subgraph"] = build_subgraph(self.graph, items)
 
+        early = None
         if not items:
-            return self._finish_plan_refusal(
-                result,
+            early = (
                 f"在 {plan.max_hops} 跳内未检索到满足约束的证据路径（起点 {plan.source}，目标类型 {plan.target_type}）。",
-                t0,
-                flag="no_evidence",
+                "no_evidence",
             )
+        return {
+            "question": q, "parsed": parsed, "linking": linking, "plan": plan, "strategy": strat_name,
+            "search_res": search_res, "items": items, "negatives": negatives, "timings": timings,
+            "flags": flags, "base_result": base, "t0": t0, "early_refusal": early,
+        }
 
-        # 6) 受约束作答
+    # ------------------------------------------------------------------ 主流程
+    def answer(
+        self,
+        question: str,
+        *,
+        strategy: str | None = None,
+        use_llm: bool = True,
+        model: str | None = None,
+        max_evidence: int | None = None,
+    ) -> dict[str, Any]:
+        ctx = self.analyze(question, strategy=strategy, use_llm=use_llm, model=model, max_evidence=max_evidence)
+        result: dict[str, Any] = ctx["base_result"]
+        timings: dict[str, float] = ctx["timings"]
+        flags: list[str] = ctx["flags"]
+        t0: float = ctx["t0"]
+        items: list[EvidenceItem] = ctx["items"]
+        negatives: list[NegativeItem] = ctx["negatives"]
+        search_res: SearchResult | None = ctx["search_res"]
+
+        if ctx["early_refusal"] is not None:
+            reason, flag = ctx["early_refusal"]
+            return self._finish_plan_refusal(result, reason, t0, flag=flag)
+
+        q = ctx["question"]
+
+        # 受约束作答
         ta = time.perf_counter()
         positive_text = render_evidence_text(items)
         negative_text = render_negative_text(negatives)
@@ -255,7 +299,7 @@ class VulnKGPipeline:
             draft = generate_template(q, items)
         timings["answer_ms"] = round((time.perf_counter() - ta) * 1000, 2)
 
-        # 7) 实体级落证校验 + 拒答策略
+        # 实体级落证校验 + 拒答策略
         grounding: GroundingResult
         if draft.answer:
             grounding = verify_grounding(draft.answer, positive_text)
@@ -282,27 +326,13 @@ class VulnKGPipeline:
             result["confidence"] = round(draft.confidence * 0.5, 4)
             result["flags"].append("no_citation")
 
-        # 8) 诊断信息
         timings["total_ms"] = round((time.perf_counter() - t0) * 1000, 2)
         result["diagnostics"] = {
             "answer_source": draft.source,
-            "search_expanded": search_res.expanded,
+            "search_expanded": search_res.expanded if search_res is not None else 0,
             "n_evidence": len(items),
             "n_negatives": len(negatives),
             "llm": llm_stats,
-            "graph": {"nodes": self.graph.num_nodes, "edges": self.graph.num_edges},
-        }
-        return result
-
-    def _finish_plan_refusal(self, result: dict[str, Any], reason: str, t0: float, flag: str = "unsupported") -> dict[str, Any]:
-        result = self._finish_refusal(result, reason, flag)
-        result["timings"]["total_ms"] = round((time.perf_counter() - t0) * 1000, 2)
-        result["diagnostics"] = {
-            "answer_source": "none",
-            "search_expanded": 0,
-            "n_evidence": 0,
-            "n_negatives": 0,
-            "llm": None,
             "graph": {"nodes": self.graph.num_nodes, "edges": self.graph.num_edges},
         }
         return result

@@ -19,6 +19,8 @@ VALID_INTENTS = (
     "cves_by_product",
     "cves_by_cwe",
     "cwe_of_cve",
+    "cwe_by_product",
+    "products_by_cwe",
     "kev_priority",
     "fix_advice",
     "other",
@@ -158,6 +160,8 @@ def parse_with_rules(text: str) -> ParsedQuery:
         intent = "cwe_of_cve"
     elif has_cve:
         intent = "affected_products"
+    elif has_cwe and re.search(r"影响.*?产品|哪些产品|影响的产品|受影响.*?产品", q):
+        intent = "products_by_cwe"
     elif has_cwe and re.search(r"哪些|漏洞|反序列化", q):
         intent = "cves_by_cwe"
     elif in_kev or (year and re.search(r"优先级|漏洞|影响", q)):

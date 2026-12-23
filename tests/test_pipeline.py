@@ -157,6 +157,37 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(plan1.max_hops, 1)
         self.assertEqual(plan2.max_hops, 2)
 
+    def test_kev_priority_unknown_product_refused(self) -> None:
+        g = tiny_graph()
+        parsed = ParsedQuery(intent="kev_priority", product=["NonexistentThing"], in_kev=True, year="2024")
+        lk = link_entities(g, parsed, "NonexistentThing 2024 年已列入 KEV 的漏洞")
+        self.assertIsNone(lk.source_id)
+        plan = build_plan(g, parsed, lk, "NonexistentThing 2024 年已列入 KEV 的漏洞")
+        self.assertFalse(plan.supported)
+
+    def test_vendor_like_product_term_maps_to_vendor(self) -> None:
+        g = tiny_graph()
+        # "apache" 是已知厂商名，虽然放在 product 字段里，也应链接成 vendor:apache 而不是某个产品
+        parsed = ParsedQuery(intent="kev_priority", product=["apache"], year="2024", in_kev=True)
+        lk = link_entities(g, parsed, "2024 年影响 apache 的 KEV 漏洞")
+        self.assertEqual(lk.source_type, NODE_VENDOR)
+        self.assertEqual(lk.source_id, "vendor:apache")
+
+    def test_cwe_by_product_and_products_by_cwe_plans(self) -> None:
+        g = tiny_graph()
+        p1 = ParsedQuery(intent="cwe_by_product", product=["Tomcat"], hop_max=2)
+        lk1 = link_entities(g, p1, "Tomcat 的漏洞分别属于哪些 CWE 类型？")
+        plan1 = build_plan(g, p1, lk1, "Tomcat 的漏洞分别属于哪些 CWE 类型？")
+        self.assertTrue(plan1.supported)
+        self.assertEqual(plan1.target_type, NODE_CWE)
+        self.assertEqual(plan1.max_hops, 2)
+        p2 = ParsedQuery(intent="products_by_cwe", cwe=["CWE-502"], hop_max=2)
+        lk2 = link_entities(g, p2, "CWE-502 这类漏洞影响了哪些产品？")
+        plan2 = build_plan(g, p2, lk2, "CWE-502 这类漏洞影响了哪些产品？")
+        self.assertTrue(plan2.supported)
+        self.assertEqual(plan2.target_type, NODE_PRODUCT)
+        self.assertEqual(plan2.max_hops, 2)
+
     def test_fix_advice_plan(self) -> None:
         g = tiny_graph()
         parsed = ParsedQuery(intent="fix_advice", cve=["CVE-2024-0001"])
@@ -210,6 +241,28 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(negs[0].node_id, "CVE-2023-0003")
         self.assertIn("2023-11-01", negs[0].reason)
         self.assertIn("未列入 CISA KEV", negs[1].reason)
+
+    def test_positive_evidence_dedupes_same_endpoint(self) -> None:
+        g = tiny_graph()
+        g.add_edge("CVE-2024-0002", REL_AFFECTS, "product:apache:tomcat")  # 另一条边（已存在会合并，改加一个重复路径场景）
+        from src.search.base import Path
+        p1 = Path(nodes=["CVE-2024-0001", "product:apache:tomcat"], relations=[REL_AFFECTS], directions=["fwd"])
+        p2 = Path(nodes=["CVE-2024-0003", "product:apache:tomcat"], relations=[REL_AFFECTS], directions=["fwd"])
+        items = build_positive_evidence(g, [p1, p2], NODE_PRODUCT, limit=5)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].path.nodes[0], "CVE-2024-0001")
+
+    def test_cve_context_compacts_products(self) -> None:
+        g = tiny_graph()
+        for i in range(6):
+            pid = f"product:apache:extra{i}"
+            g.add_node(pid, NODE_PRODUCT, vendor="apache", product=f"extra{i}", aliases=[f"Extra Product Number {i}"])
+            g.add_edge("CVE-2024-0001", REL_AFFECTS, pid, ranges="<1.0")
+        from src.reasoning.evidence import cve_context_lines
+        lines = cve_context_lines(g, "CVE-2024-0001")
+        prod_line = next(l for l in lines if l.startswith("受影响产品"))
+        self.assertIn("等共", prod_line)
+        self.assertLessEqual(prod_line.count("；") + 1, 4)
 
     def test_subgraph_and_labels(self) -> None:
         g, items = self._items()
