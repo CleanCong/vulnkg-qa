@@ -183,7 +183,7 @@ def fig4_e2e() -> None:
     a1.set_xticks(list(x)); a1.set_xticklabels([label_map.get(t, t) for t in types], rotation=22, fontsize=8.5)
     a1.set_ylim(0, 108); a1.set_ylabel("百分比 (%)")
     a1.set_title("端到端问答：分题型得分（qwen3:8b）", fontsize=11, fontweight="bold")
-    a1.legend(fontsize=8.5, loc="lower right", frameon=False)
+    a1.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, frameon=False)
     _bar_labels(a1, b1, "{:.0f}", fontsize=7.5)
     _bar_labels(a1, b2, "{:.0f}", fontsize=7.5)
 
@@ -233,7 +233,7 @@ def fig5_ablation() -> None:
     a1.set_xticks(list(x)); a1.set_xticklabels([m[0] for m in metrics], fontsize=8.5)
     a1.set_ylim(0, 112); a1.set_ylabel("百分比 (%)")
     a1.set_title("回答质量与拒答行为", fontsize=11, fontweight="bold")
-    a1.legend(fontsize=7.8, loc="upper right", frameon=False)
+    a1.legend(fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, frameon=False)
 
     hm = [
         ("未落证实体率", "unsupported_entity_rate"),
@@ -373,6 +373,40 @@ def label_map_t(labels: dict, t: str) -> str:
     return labels.get(t, t)
 
 
+
+
+def fig9_noisy_ablation() -> None:
+    path = RES / "eval_noisy_ablation.json"
+    if not path.exists():
+        return
+    data = json.loads(path.read_text(encoding="utf-8"))
+    s = data["summary"]
+    modes = [m for m in ("noisy_rag", "contrastive") if m in s]
+    label = {"noisy_rag": "普通 RAG\n(干扰候选未标注)", "contrastive": "对比式 RAG\n(反例标注+落证)"}
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
+    metrics = [("平均 F1", "mean_f1"), ("全对率", "full_match"), ("干扰候选污染率", "contamination_rate")]
+    x = range(len(metrics))
+    w = 0.34
+    for i, mode in enumerate(modes):
+        vals = [s[mode][k] * 100 for _, k in metrics]
+        bars = a1.bar([p + (i - 0.5) * w for p in x], vals, width=w, label=label[mode].replace("\n", " "), color=[C_AMB, C_INDI][i])
+        _bar_labels(a1, bars, "{:.1f}", fontsize=7.5)
+    a1.set_xticks(list(x)); a1.set_xticklabels([m[0] for m in metrics], fontsize=9)
+    a1.set_ylim(0, 112); a1.set_ylabel("百分比 (%)")
+    a1.set_title("问答质量与干扰候选污染", fontsize=11, fontweight="bold")
+    a1.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
+
+    counts = [s[m]["contamination_total"] for m in modes]
+    bars = a2.bar([label[m].replace("\n", "\n") for m in modes], counts, color=[C_AMB, C_INDI][: len(modes)])
+    a2.set_ylabel("被写进答案的干扰 CVE 数（合计）")
+    a2.set_title("答案受干扰候选污染的总次数", fontsize=11, fontweight="bold")
+    for b, v in zip(bars, counts):
+        a2.annotate(f"{v}", (b.get_x() + b.get_width() / 2, v), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=9, color="#334155")
+    a2.set_ylim(0, max(1, max(counts)) * 1.25)
+    fig.suptitle(f"图9 干扰证据压力测试：{data['config']['n_items']} 道带硬约束题（{data['config']['model']}）", fontsize=12, fontweight="bold", y=1.02)
+    fig.tight_layout()
+    _save(fig, "fig9_noisy_ablation.png")
+
 def main() -> int:
     fig1_kg_stats()
     fig2_search_benchmark()
@@ -382,6 +416,7 @@ def main() -> int:
     fig6_calibration()
     fig7_learning_curve()
     fig8_latency()
+    fig9_noisy_ablation()
     print("done")
     return 0
 

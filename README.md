@@ -14,7 +14,7 @@
 - [x] `src/reasoning/verifier.py`：答案实体级落证校验（CVE / CWE / 版本号必须在证据中出现）
 - [x] `src/kg/schema.py`、`src/kg/store.py`：图谱 schema 与内存图存储（JSON 持久化）
 - [x] `src/search/base.py`、`baselines.py`：搜索接口 + BFS 基线；A\*/MCTS/GA 为占位
-- [x] `scripts/smoke_llm.py`、`tests/`（91 个离线单测）
+- [x] `scripts/smoke_llm.py`、`tests/`（96 个离线单测）
 
 **M1 建图（已完成）**
 
@@ -96,9 +96,81 @@
 
 API：`GET /health`、`GET /api/examples`、`POST /api/query`（`question`、`strategy`、`use_llm`、`model`、`max_evidence`）、`GET /` 前端。
 
-**后续里程碑**
+**M4 评测与实验（已完成代码与全部实验）**
 
-- [ ] **M4 评测与论文**：自动生成 100 道多跳题；6 组实验、图表、论文与 1 分钟视频（含小样本置信度校准）
+- [x] `data/eval/qa_v1.json`：115 题（100 可答 7 题型 + 15 不可答），答案由图查询自动生成，固定 seed=2024
+- [x] `scripts/run_eval.py`：检索策略对比 / 端到端问答（可断点续跑）/ 生成方式消融
+- [x] `scripts/run_noisy_ablation.py`：干扰证据压力测试（noisy RAG vs 对比式反例）
+- [x] `scripts/run_calibration.py`：小样本 Platt 校准（ECE / Brier / 学习曲线）
+- [x] `scripts/make_figures.py`：fig1–fig9（`results/figures/`）
+- [x] 论文初稿与 1 分钟视频分镜（`docs/`）
+
+**M4 主要实验结果**
+
+1) 检索策略对比（100 道可答题，`max_paths=12`，纯检索不调用 LLM）
+
+| 策略 | hit@1 | recall@12 | 平均展开 | 平均检索 ms |
+|---|---|---|---|---|
+| bfs | 100% | 100% | 11.3 | 0.08 |
+| dfs | 100% | 99.3% | 9.7 | 0.06 |
+| ucs (A\*, w=0) | 100% | 99.3% | 11.3 | 0.12 |
+| astar (w=1) | 100% | 99.7% | 11.3 | 0.93（含首次语义打分） |
+| astar (w=2) | 100% | 99.7% | 9.9 | 0.11 |
+| mcts (200 sims) | 100% | 99.1% | 26.6 | 0.63 |
+| ga (32×30) | 98% | 88.1% | 960 | 6.95 |
+| astar+ga | 100% | 99.7% | 971.4 | 7.08 |
+
+结论：题集以 1–2 跳、候选集明确的题为主，路径搜索不是瓶颈，各策略命中率接近饱和；GA 单用最弱。
+
+2) 端到端问答（115 题，qwen3:8b，A\*，max_evidence=12）
+
+| 指标 | 数值 |
+|---|---|
+| 可答平均集合 F1 / P / R | **0.984** / 0.996 / 0.975 |
+| 可答全对率 / 命中率 | **92.0%** / 100% |
+| 可答拒答率 | 0.0% |
+| 不可答正确拒答率 | **100%**（15/15） |
+| 总体正确率 | **93.0%** |
+| 平均端到端耗时 / P95 | 5.80 s / 11.19 s |
+
+分题型最低为 2 跳的 cwe_products（F1 0.928，全对率 66.7%，10 个左右产品的列表易漏列）与 vendor_kev_year（F1 0.932，全对率 62.5%，厂商级 KEV 漏洞多路径漏 1 条）；1 跳题全对率均为 100%。
+
+3) 生成方式消融（57 题：42 可答 + 15 不可答）
+
+| 设置 | 可答 F1 | 可答全对率 | 不可答正确拒答率 | 未落证实体率 | 不存在 ID 率 |
+|---|---|---|---|---|---|
+| direct（无证据直接问） | 0.000 | 0% | 93.3% | 100% | 37.5% |
+| rag（仅正证据） | 0.956 | 90.5% | 100% | 0% | 0% |
+| contrastive+落证（完整） | 0.952 | 88.1% | 100% | 0% | 0% |
+
+发现：无检索时 8B 对具体 CVE 要么拒答（59.5%）、要么编造产品（100% 实体无法落证、37.5% 编号在图谱中不存在）；知识图谱证据一接入，全部指标跃升。但在**已做约束规划与受约束提示**的前提下，普通 RAG 与对比式 RAG+落证在本设置下差异很小（落证拒答 0 次；干扰证据压力测试 13 题污染率均为 0%）——如实记录为负结果，说明 8B 在该提示约束下对证据格式本身已很"守规矩"，反例标注的收益可能要在更弱模型或更大证据池下才显现。
+
+4) 小样本置信度校准（100 道已答题，92 对 8 错）
+
+| 指标 | 校准前 | Platt 校准后（n=100） |
+|---|---|---|
+| ECE | 0.0355 | 0.0034 |
+| Brier | 0.0770 | 0.0746 |
+| 风险-覆盖率：覆盖 50% 时正确率 | 100% | 100% |
+
+学习曲线：n=10/30/60 子样本（5 次随机划分）上校准反而劣于原始置信度（小样本过拟合，ECE 0.033→0.051→0.062），n=100 时才稳定改善——结论：置信度已较准时，小样本后校准需谨慎。
+
+**复现命令**
+
+```bash
+python scripts/gen_eval_set.py
+python scripts/run_eval.py --mode retrieval
+python scripts/run_eval.py --mode e2e --model qwen3:8b
+python scripts/run_eval.py --mode ablation --model qwen3:8b --per-type 6
+python scripts/run_noisy_ablation.py --model qwen3:8b --per-type 8
+python scripts/run_calibration.py
+python scripts/make_figures.py
+```
+
+**后续收尾**
+
+- [ ] 论文按模板定稿（封面个人信息、参考文献核对）
+- [ ] 录制 ≤1 分钟 DEMO 视频（分镜见 `docs/VIDEO_SCRIPT.md`）
 
 
 
@@ -158,7 +230,12 @@ vulnkg-qa/
 │   ├── build_kg.py             # M1：NVD + KEV + CWE → kg.json / kg_stats.json
 │   ├── run_search_benchmark.py # M2：8 类任务 × 8 策略基准 → results/search_benchmark.*
 │   ├── serve.py                # M3：启动 uvicorn
-│   └── smoke_pipeline.py       # M3：真实图谱+Qwen3 的 5 题全链路冒烟
+│   ├── smoke_pipeline.py       # M3：真实图谱+Qwen3 的 5 题全链路冒烟
+│   ├── gen_eval_set.py         # M4：生成 115 题评测集
+│   ├── run_eval.py             # M4：检索对比 / 端到端 / 生成消融
+│   ├── run_noisy_ablation.py   # M4：干扰证据压力测试
+│   ├── run_calibration.py      # M4：小样本校准
+│   └── make_figures.py         # M4：生成 fig1–fig9
 ├── src/
 │   ├── config.py
 │   ├── llm/
