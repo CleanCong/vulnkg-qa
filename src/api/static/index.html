@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VulnKG-QA · 漏洞知识图谱多跳推理</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --cve: #e11d48;
+    --cwe: #7c3aed;
+    --product: #2563eb;
+    --vendor: #059669;
+    --kev: #b45309;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 28px; background: rgba(255,255,255,.86); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #4338ca, #7c3aed);
+    color: #fff; font-weight: 700; display: grid; place-items: center; letter-spacing: .5px; font-size: 14px;
+    box-shadow: 0 4px 12px rgba(79,70,229,.28);
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: .2px; }
+  .brand p { margin: 0; color: var(--muted); font-size: 12px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: #fff; color: var(--muted); white-space: nowrap;
+  }
+  .pill.ok { color: var(--ok); border-color: #a7f3d0; background: var(--ok-soft); }
+  .pill.off { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+  .shell { max-width: 1320px; margin: 22px auto 40px; padding: 0 24px; display: flex; flex-direction: column; gap: 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.04);
+    padding: 18px 20px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 650; margin-bottom: 12px; display: flex; align-items: baseline; gap: 8px; }
+  .muted { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .query-card { padding: 16px 18px 14px; }
+  .query-row { display: flex; gap: 12px; align-items: stretch; }
+  textarea {
+    flex: 1; resize: vertical; min-height: 54px; max-height: 180px; padding: 12px 14px;
+    border: 1px solid #cbd5e1; border-radius: 12px; font: inherit; font-size: 15px; color: var(--ink);
+    background: #fff; outline: none; transition: border .15s, box-shadow .15s;
+  }
+  textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,.14); }
+  button.primary {
+    border: none; border-radius: 12px; padding: 0 24px; font: inherit; font-size: 15px; font-weight: 600;
+    color: #fff; background: linear-gradient(135deg, #4f46e5, #6d28d9); cursor: pointer; min-width: 116px;
+    box-shadow: 0 6px 16px rgba(79,70,229,.28); transition: transform .1s, opacity .15s;
+  }
+  button.primary:hover { transform: translateY(-1px); }
+  button.primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    font-size: 12px; padding: 4px 11px; border-radius: 999px; border: 1px solid #dbe3f0;
+    background: #f8fafc; color: #334155; cursor: pointer; transition: all .15s; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .options { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+  .options label { display: inline-flex; align-items: center; gap: 6px; }
+  select {
+    font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #fff; color: var(--ink); outline: none;
+  }
+  .check input { accent-color: var(--accent); }
+  .hint { margin-left: auto; color: #94a3b8; }
+  .error { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; font-size: 13px; }
+  .loading { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #e0e7ff; border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .answer-card { border-left: 4px solid var(--accent); }
+  .answer-card.refused { border-left-color: var(--danger); background: #fffafa; }
+  .answer-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); border: 1px solid #a7f3d0; }
+  .badge.refused { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+  .conf { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-left: auto; }
+  .bar { width: 120px; height: 7px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #22c55e); transition: width .4s ease; }
+  .answer-text { margin: 4px 0 6px; font-size: 15.5px; line-height: 1.75; white-space: pre-wrap; }
+  .answer-reason { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .cited { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .cite-chip { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); border: 1px solid #c7d2fe; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .side { display: flex; flex-direction: column; gap: 18px; }
+  .graph-wrap { overflow-x: auto; overflow-y: hidden; border: 1px solid #eef2f7; border-radius: 10px; background: #fbfcff; }
+  #graphSvg { display: block; width: 100%; height: auto; min-height: 160px; }
+  .graph-empty { padding: 40px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .ev-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .ev-item {
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; cursor: pointer;
+    transition: all .15s; background: #fff;
+  }
+  .ev-item:hover, .ev-item.active { border-color: #a5b4fc; background: #f8f9ff; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
+  .ev-head { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+  .ev-pid { font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 5px; }
+  .ev-triples { font-size: 12.5px; color: #1e293b; word-break: break-word; line-height: 1.6; }
+  .ev-end { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .neg-list { display: flex; flex-direction: column; gap: 6px; }
+  .neg-item { border: 1px dashed #fcd34d; background: #fffdf5; border-radius: 9px; padding: 8px 10px; font-size: 12.5px; }
+  .neg-reason { color: #b45309; font-size: 12px; margin-top: 2px; }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.kv td { padding: 5px 4px; border-bottom: 1px dashed #eef2f7; vertical-align: top; }
+  table.kv tr:last-child td { border-bottom: none; }
+  table.kv td.k { color: var(--muted); width: 112px; white-space: nowrap; }
+  table.kv td.v { color: #1e293b; word-break: break-word; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  footer { text-align: center; color: #94a3b8; font-size: 12px; padding: 0 20px 28px; }
+  /* SVG 元素 */
+  #graphSvg text { font-family: inherit; user-select: none; }
+  .g-node.active rect { stroke-width: 2.4; filter: drop-shadow(0 2px 6px rgba(79,70,229,.25)); }
+  #graphSvg.has-active .g-node, #graphSvg.has-active .g-edge { opacity: .18; transition: opacity .2s; }
+  #graphSvg.has-active .g-node.active, #graphSvg.has-active .g-edge.active { opacity: 1; }
+  .g-edge { cursor: default; }
+  .edge-label { font-size: 10px; font-weight: 600; paint-order: stroke; stroke: #fbfcff; stroke-width: 3.5px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">VK</div>
+    <div>
+      <h1>VulnKG-QA</h1>
+      <p>漏洞情报知识图谱 · 多跳推理问答（A*/MCTS/GA + 本地 Qwen3 + 实体落证）</p>
+    </div>
+  </div>
+  <div class="pills" id="statusPills">
+    <span class="pill">图谱加载中…</span>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="card query-card">
+    <div class="query-row">
+      <textarea id="question" placeholder="用自然语言提问，例如：CVE-2023-27524 影响了哪些产品？ / Apache Tomcat 有哪些已列入 CISA KEV 的漏洞？"></textarea>
+      <button class="primary" id="askBtn">开始推理</button>
+    </div>
+    <div class="examples" id="examples"></div>
+    <div class="options">
+      <label>路径搜索策略
+        <select id="strategy">
+          <option value="astar">A*（语义启发）</option>
+          <option value="astar_w2">A*（权重 2）</option>
+          <option value="ucs">UCS（A* w=0）</option>
+          <option value="bfs">BFS</option>
+          <option value="dfs">DFS</option>
+          <option value="mcts">MCTS</option>
+          <option value="ga">GA</option>
+          <option value="astar+ga">A*+GA</option>
+        </select>
+      </label>
+      <label>作答模型 <select id="model"><option value="">（默认）</option></select></label>
+      <label class="check"><input type="checkbox" id="useLlm" checked /> 启用大模型作答</label>
+      <span class="hint">Ctrl / ⌘ + Enter 提交</span>
+    </div>
+    <div id="error" class="error" hidden></div>
+  </section>
+
+  <section id="loading" class="card loading" hidden>
+    <span class="spinner"></span><span id="loadingText">解析问题 → 检索图谱 → 组装证据 → 受约束作答…</span>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card answer-card" id="answerCard" style="margin-bottom:18px;">
+      <div class="answer-head">
+        <span id="verdictBadge" class="badge">已回答</span>
+        <div class="conf"><span>置信度</span><div class="bar"><i id="confBar"></i></div><b id="confVal">0.00</b></div>
+      </div>
+      <p id="answerText" class="answer-text"></p>
+      <p id="answerReason" class="answer-reason"></p>
+      <div class="cited" id="cited"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card graph-card">
+        <div class="card-title">证据子图 <span class="muted">节点按跳数分层；悬停/点击右侧路径可高亮</span></div>
+        <div id="graphWrap" class="graph-wrap"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#e11d48"></i>CVE</span>
+          <span><i class="dot" style="background:#7c3aed"></i>CWE</span>
+          <span><i class="dot" style="background:#2563eb"></i>产品</span>
+          <span><i class="dot" style="background:#059669"></i>厂商</span>
+          <span><i class="dot" style="background:#b45309"></i>KEV</span>
+          <span class="muted">实线 = 正向遍历，虚线 = 反向遍历</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <div class="card-title">证据路径 <span id="evCount" class="muted"></span></div>
+          <div id="evidenceList" class="ev-list"></div>
+        </div>
+        <div class="card" id="negCard">
+          <div class="card-title">反例证据 <span class="muted">对比式检索：相关但不满足约束的候选，已排除</span></div>
+          <div id="negList" class="neg-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">解析与规划</div>
+          <table class="kv" id="planTable"></table>
+        </div>
+        <div class="card">
+          <div class="card-title">诊断信息</div>
+          <table class="kv" id="diagTable"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>vulnkg-qa · M3 管线与系统 · 数据：NVD API 2.0 / CISA KEV / MITRE CWE · 所有结论均可回溯到证据路径</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const TYPE_COLORS = {
+    CVE:     { fill: "#fff1f2", stroke: "#e11d48", text: "#9f1239" },
+    CWE:     { fill: "#f5f3ff", stroke: "#7c3aed", text: "#5b21b6" },
+    PRODUCT: { fill: "#eff6ff", stroke: "#2563eb", text: "#1e40af" },
+    VENDOR:  { fill: "#ecfdf5", stroke: "#059669", text: "#065f46" },
+    KEV:     { fill: "#fffbeb", stroke: "#b45309", text: "#92400e" },
+    DEFAULT: { fill: "#f8fafc", stroke: "#64748b", text: "#334155" },
+  };
+  const STRATEGY_LABELS = {
+    astar: "A*（语义启发）", astar_w2: "A*（权重 2）", ucs: "UCS（A* w=0）",
+    bfs: "BFS", dfs: "DFS", mcts: "MCTS", ga: "GA", "astar+ga": "A*+GA",
+  };
+  let activePid = null;
+  let lastSubgraph = null;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  async function loadHealth() {
+    try {
+      const res = await fetch("/health");
+      const h = await res.json();
+      const pills = [];
+      pills.push(`<span class="pill ok">图谱 ${h.graph.nodes} 节点 / ${h.graph.edges} 边</span>`);
+      if (h.llm && h.llm.available) {
+        pills.push(`<span class="pill ok">大模型在线 · ${esc(h.llm.models[0] || "ollama")}</span>`);
+      } else {
+        pills.push(`<span class="pill off">大模型离线 · 将使用模板作答</span>`);
+        $("useLlm").checked = false;
+        $("useLlm").disabled = true;
+      }
+      pills.push(`<span class="pill">默认策略 ${esc(STRATEGY_LABELS[h.default_strategy] || h.default_strategy)}</span>`);
+      $("statusPills").innerHTML = pills.join("");
+      if (h.strategies && h.strategies.length) {
+        $("strategy").innerHTML = h.strategies.map(s => `<option value="${esc(s)}">${esc(STRATEGY_LABELS[s] || s)}</option>`).join("");
+        $("strategy").value = h.strategies.includes(h.default_strategy) ? h.default_strategy : h.strategies[0];
+      }
+      if (h.llm && h.llm.models && h.llm.models.length) {
+        $("model").innerHTML = h.llm.models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+        const preferred = h.llm.models.find(m => m.includes("qwen3:8b")) || h.llm.models[0];
+        $("model").value = preferred;
+      }
+    } catch (e) {
+      $("statusPills").innerHTML = `<span class="pill off">无法连接后端服务</span>`;
+    }
+  }
+
+  async function loadExamples() {
+    try {
+      const res = await fetch("/api/examples");
+      const data = await res.json();
+      $("examples").innerHTML = (data.examples || []).map(q => `<span class="chip">${esc(q)}</span>`).join("");
+      $("examples").querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => { $("question").value = chip.textContent; $("question").focus(); });
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  function setActivePid(pid) {
+    activePid = (activePid === pid) ? null : pid;
+    document.querySelectorAll(".ev-item").forEach(el => el.classList.toggle("active", el.dataset.pid === activePid));
+    const svg = $("graphSvg");
+    if (!svg) return;
+    if (!activePid) {
+      svg.classList.remove("has-active");
+      svg.querySelectorAll(".active").forEach(el => el.classList.remove("active"));
+      return;
+    }
+    svg.classList.add("has-active");
+    svg.querySelectorAll(".g-node, .g-edge").forEach(el => {
+      const pids = (el.dataset.pids || "").split(",");
+      el.classList.toggle("active", pids.includes(activePid));
+    });
+  }
+
+  // ------------------------------------------------------------------ 子图渲染
+  function renderGraph(subgraph, evidence, sourceId) {
+    lastSubgraph = subgraph;
+    const wrap = $("graphWrap");
+    const nodes = (subgraph && subgraph.nodes) || [];
+    const edges = (subgraph && subgraph.edges) || [];
+    if (!nodes.length) {
+      wrap.innerHTML = `<div class="graph-empty">没有可展示的证据子图（本次未检索到路径）。</div>`;
+      return;
+    }
+    // 计算层级：从 sourceId 出发做无向 BFS，未连通的节点放到最后一层之后
+    const adj = new Map(nodes.map(n => [n.id, []]));
+    edges.forEach(e => {
+      if (adj.has(e.source) && adj.has(e.target)) {
+        adj.get(e.source).push(e.target);
+        adj.get(e.target).push(e.source);
+      }
+    });
+    const layer = new Map();
+    const start = nodes.some(n => n.id === sourceId) ? sourceId : nodes[0].id;
+    const queue = [start]; layer.set(start, 0);
+    while (queue.length) {
+      const cur = queue.shift(); const d = layer.get(cur);
+      for (const nxt of (adj.get(cur) || [])) {
+        if (!layer.has(nxt)) { layer.set(nxt, d + 1); queue.push(nxt); }
+      }
+    }
+    let maxLayer = 0;
+    layer.forEach(v => { if (v > maxLayer) maxLayer = v; });
+    nodes.forEach(n => { if (!layer.has(n.id)) layer.set(n.id, ++maxLayer); });
+
+    const boxW = 178, boxH = 36, gapX = 92, gapY = 20, pad = 18;
+    const byLayer = new Map();
+    nodes.forEach(n => {
+      const l = layer.get(n.id);
+      if (!byLayer.has(l)) byLayer.set(l, []);
+      byLayer.get(l).push(n);
+    });
+    const layers = [...byLayer.keys()].sort((a, b) => a - b);
+    const maxCount = Math.max(...layers.map(l => byLayer.get(l).length));
+    const height = Math.max(220, pad * 2 + maxCount * (boxH + gapY) - gapY);
+    const width = pad * 2 + layers.length * boxW + (layers.length - 1) * gapX;
+    const pos = new Map();
+    layers.forEach((l, li) => {
+      const arr = byLayer.get(l);
+      const total = arr.length * boxH + (arr.length - 1) * gapY;
+      const top = (height - total) / 2;
+      arr.forEach((n, ri) => {
+        pos.set(n.id, { x: pad + li * (boxW + gapX), y: top + ri * (boxH + gapY), layer: l });
+      });
+    });
+
+    const parts = [];
+    parts.push(`<svg id="graphSvg" xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`);
+    parts.push(`<defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+      </marker>
+    </defs>`);
+
+    // 边（先画，节点覆盖在上层）
+    edges.forEach((e, ei) => {
+      const a = pos.get(e.source), b = pos.get(e.target);
+      if (!a || !b) return;
+      let x1, y1, x2, y2, cx1, cx2, cy;
+      if (b.x > a.x) {
+        x1 = a.x + boxW; y1 = a.y + boxH / 2; x2 = b.x - 4; y2 = b.y + boxH / 2;
+        cx1 = x1 + Math.max(30, (x2 - x1) * 0.45); cx2 = x2 - Math.max(30, (x2 - x1) * 0.45); cy = y1;
+      } else if (b.x < a.x) {
+        x1 = a.x; y1 = a.y + boxH / 2; x2 = b.x + boxW + 4; y2 = b.y + boxH / 2;
+        cx1 = x1 - Math.max(30, (x1 - x2) * 0.45); cx2 = x2 + Math.max(30, (x1 - x2) * 0.45); cy = y1;
+      } else {
+        // 同层：从右侧绕一个弧
+        x1 = a.x + boxW; y1 = a.y + boxH / 2; x2 = b.x + boxW; y2 = b.y + boxH / 2;
+        cx1 = x1 + 70; cx2 = x2 + 70; cy = y1;
+      }
+      const rv = e.direction === "rev";
+      const labelX = (x1 + x2) / 2 + (b.x === a.x ? 74 : 0);
+      const labelY = (y1 + y2) / 2 - 6 + (b.y < a.y ? -2 : (b.y > a.y ? 14 : 0));
+      const color = rv ? "#b45309" : "#94a3b8";
+      parts.push(`<g class="g-edge" data-pids="${esc((e.path_ids || []).join(","))}" data-ei="${ei}">
+        <path d="M ${x1} ${y1} C ${cx1} ${cy}, ${cx2} ${cy}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.7"
+          ${rv ? 'stroke-dasharray="5 4"' : ""} marker-end="url(#arrow)"></path>
+        <text class="edge-label" x="${labelX}" y="${labelY}" text-anchor="middle" fill="${rv ? "#b45309" : "#64748b"}">${rv ? "◂ " : ""}${esc(e.relation)}</text>
+      </g>`);
+    });
+
+    // 节点
+    nodes.forEach(n => {
+      const p = pos.get(n.id);
+      if (!p) return;
+      const c = TYPE_COLORS[n.type] || TYPE_COLORS.DEFAULT;
+      const pids = evidence.filter(it => it.path && it.path.nodes && it.path.nodes.includes(n.id)).map(it => it.pid);
+      parts.push(`<g class="g-node" data-node="${esc(n.id)}" data-pids="${esc(pids.join(","))}">
+        <title>${esc(n.summary || n.id)}</title>
+        <rect x="${p.x}" y="${p.y}" width="${boxW}" height="${boxH}" rx="9" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.4"></rect>
+        <text x="${p.x + boxW / 2}" y="${p.y + boxH / 2 + 4}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${c.text}">${esc((n.label || n.id).length > 25 ? (n.label || n.id).slice(0, 24) + "…" : (n.label || n.id))}</text>
+      </g>`);
+    });
+    parts.push(`</svg>`);
+    wrap.innerHTML = parts.join("");
+
+    wrap.querySelectorAll(".g-node").forEach(el => {
+      el.addEventListener("mouseenter", () => {
+        const pids = (el.dataset.pids || "").split(",").filter(Boolean);
+        if (!pids.length) return;
+        setPreviewByPids(pids);
+      });
+      el.addEventListener("mouseleave", () => setPreviewByPids(null));
+    });
+  }
+
+  // 悬停临时高亮（不改 activePid 状态）
+  function setPreviewByPids(pids) {
+    const svg = $("graphSvg");
+    if (!svg) return;
+    if (!pids) {
+      svg.classList.remove("has-preview");
+      if (!activePid) svg.classList.remove("has-active");
+      else {
+        // 恢复按 activePid 的高亮
+        svg.classList.add("has-active");
+        svg.querySelectorAll(".g-node, .g-edge").forEach(el => {
+          const elPids = (el.dataset.pids || "").split(",");
+          el.classList.toggle("active", elPids.includes(activePid));
+        });
+      }
+      return;
+    }
+    svg.classList.add("has-active", "has-preview");
+    svg.querySelectorAll(".g-node, .g-edge").forEach(el => {
+      const elPids = (el.dataset.pids || "").split(",");
+      el.classList.toggle("active", pids.some(p => elPids.includes(p)));
+    });
+  }
+
+  // ------------------------------------------------------------------ 渲染结果
+  function kvRow(k, v) {
+    return `<tr><td class="k">${esc(k)}</td><td class="v">${v}</td></tr>`;
+  }
+
+  function renderResult(d) {
+    activePid = null;
+    $("result").hidden = false;
+
+    // 答案卡
+    const card = $("answerCard");
+    card.classList.toggle("refused", !!d.refused);
+    const badge = $("verdictBadge");
+    badge.classList.toggle("refused", !!d.refused);
+    badge.textContent = d.refused ? "已拒答" : "已回答";
+    $("answerText").textContent = d.refused ? "系统判定当前证据不足以给出可靠答案，已拒绝作答。" : (d.answer || "");
+    $("answerReason").textContent = (d.reason ? "说明：" + d.reason : "") + (d.grounding && !d.grounding.supported ? "" : "");
+    const conf = d.refused ? 0 : Number(d.confidence || 0);
+    $("confVal").textContent = conf.toFixed(2);
+    $("confBar").style.width = Math.round(conf * 100) + "%";
+    $("cited").innerHTML = (d.cited_paths || []).map(p => `<span class="cite-chip" data-pid="${esc(p)}">引用 ${esc(p)}</span>`).join("");
+    $("cited").querySelectorAll(".cite-chip").forEach(el => el.addEventListener("click", () => setActivePid(el.dataset.pid)));
+
+    // 证据列表
+    const evs = d.evidence || [];
+    $("evCount").textContent = evs.length ? `共 ${evs.length} 条` : "";
+    $("evidenceList").innerHTML = evs.map(it => `
+      <div class="ev-item" data-pid="${esc(it.pid)}">
+        <div class="ev-head"><span class="ev-pid">${esc(it.pid)}</span><span>${(it.path.relations || []).length} 跳</span><span>启发值 ${Number(it.score || 0).toFixed(3)}</span></div>
+        <div class="ev-triples">${(it.triples || []).length ? it.triples.map(esc).join("<br/>") : "（零跳：起点即答案实体）"}</div>
+        <div class="ev-end">终点：${esc(it.endpoint_summary)}</div>
+        ${(it.extra_lines || []).length ? `<div class="ev-end">${it.extra_lines.map(esc).join("<br/>")}</div>` : ""}
+      </div>`).join("") || `<div class="muted">无证据路径</div>`;
+    $("evidenceList").querySelectorAll(".ev-item").forEach(el => {
+      el.addEventListener("click", () => setActivePid(el.dataset.pid));
+      el.addEventListener("mouseenter", () => setPreviewByPids([el.dataset.pid]));
+      el.addEventListener("mouseleave", () => setPreviewByPids(null));
+    });
+
+    // 反例证据
+    const negs = d.negatives || [];
+    $("negList").innerHTML = negs.map(n => `
+      <div class="neg-item"><b>${esc(n.nid)}</b> · ${esc(n.summary)}
+        <div class="neg-reason">不满足约束：${esc(n.reason)}</div></div>`).join("")
+      || `<div class="muted">无（该问题没有可判定的硬约束，或没有发现违反约束的相关候选）。</div>`;
+
+    // 规划表
+    const p = d.parsed || {};
+    const plan = d.plan || {};
+    const link = d.linking || {};
+    const linked = (link.entities || []).map(e => `${esc(e.node_id)}（${esc(e.node_type)}，${Number(e.score).toFixed(2)}）`).join("、") || "未链接到实体";
+    const cons = plan.constraints || {};
+    const consText = [
+      cons.year ? `年份=${esc(cons.year)}` : null,
+      cons.in_kev === true ? "仅 KEV" : (cons.in_kev === false ? "非 KEV" : null),
+      cons.cwe && cons.cwe.length ? `CWE=${esc(cons.cwe.join("/"))}` : null,
+    ].filter(Boolean).join("，") || "无";
+    let planHtml = "";
+    planHtml += kvRow("意图 intent", `<span class="mono">${esc(p.intent)}</span> <span class="muted">（${esc(d.parse_source || "")}）</span>`);
+    planHtml += kvRow("实体链接", linked);
+    planHtml += kvRow("起点", plan.source ? `<span class="mono">${esc(plan.source)}</span>` : "—");
+    planHtml += kvRow("目标类型 / 跳数", plan.target_type ? `${esc(plan.target_type)} / ≤ ${plan.max_hops} 跳（候选 ${plan.n_target_candidates} 个）` : "—");
+    planHtml += kvRow("约束", esc(consText));
+    planHtml += kvRow("规划说明", esc(plan.note || "—"));
+    $("planTable").innerHTML = planHtml;
+
+    // 诊断表
+    const diag = d.diagnostics || {};
+    const t = d.timings || {};
+    const llm = diag.llm;
+    let diagHtml = "";
+    diagHtml += kvRow("搜索策略", esc(STRATEGY_LABELS[d.strategy] || d.strategy));
+    diagHtml += kvRow("展开节点数", String(diag.search_expanded ?? "—"));
+    diagHtml += kvRow("作答来源", diag.answer_source === "llm" ? "Qwen3（受约束 JSON）" : (diag.answer_source === "template" ? "模板回退" : "无"));
+    if (llm) diagHtml += kvRow("模型", `${esc(llm.model)} · ${llm.latency_s}s · ${llm.eval_tokens} tok · ${llm.tokens_per_s} tok/s`);
+    diagHtml += kvRow("耗时", `总计 ${t.total_ms ?? "—"} ms（解析 ${t.parse_ms ?? 0} / 链接 ${t.link_ms ?? 0} / 搜索 ${t.search_ms ?? 0} / 作答 ${t.answer_ms ?? 0}）`);
+    const flags = (d.flags || []);
+    diagHtml += kvRow("标记 flags", flags.length ? `<span class="mono">${esc(flags.join(", "))}</span>` : "无");
+    if (d.grounding) {
+      const g = d.grounding;
+      diagHtml += kvRow("落证校验", g.supported ? `通过（检查实体 ${g.cited.length} 个）` : `未通过：${esc((g.unsupported || []).join(", "))}`);
+    }
+    $("diagTable").innerHTML = diagHtml;
+
+    renderGraph(d.subgraph, evs, plan.source);
+  }
+
+  async function ask() {
+    const question = $("question").value.trim();
+    const err = $("error");
+    err.hidden = true;
+    if (!question) { err.textContent = "请输入问题。"; err.hidden = false; return; }
+    $("askBtn").disabled = true;
+    $("result").hidden = true;
+    $("loading").hidden = false;
+    try {
+      const payload = {
+        question,
+        strategy: $("strategy").value,
+        use_llm: $("useLlm").checked,
+        model: $("model").value || null,
+      };
+      const res = await fetch("/api/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || ("请求失败 HTTP " + res.status));
+      renderResult(data);
+    } catch (e) {
+      err.textContent = "推理失败：" + (e && e.message ? e.message : e);
+      err.hidden = false;
+    } finally {
+      $("loading").hidden = true;
+      $("askBtn").disabled = false;
+    }
+  }
+
+  $("askBtn").addEventListener("click", ask);
+  $("question").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); ask(); }
+  });
+  loadHealth();
+  loadExamples();
+})();
+</script>
+</body>
+</html>

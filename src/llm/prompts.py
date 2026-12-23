@@ -100,20 +100,22 @@ QUERY_PARSE_FEWSHOT: list[dict[str, str]] = [
     },
 ]
 
-ANSWER_SYSTEM = """你是漏洞知识图谱问答系统的答案生成器。你只能依据给定的证据路径作答，
-不得使用证据之外的 CVE 编号、CWE 编号、版本号或修复版本。
+ANSWER_SYSTEM = """你是漏洞知识图谱问答系统的答案生成器。你只能依据给定的"证据路径"作答，
+不得使用证据之外的 CVE 编号、CWE 编号、版本号、产品名或修复版本。
+提示中可能给出"反例证据"（N 开头）：它们是检索到但不满足问题约束的候选，已被排除，绝不能写进答案。
 
 只输出一个 JSON 对象，字段：
 - answer: 中文答案；若证据不足或问题不成立则为空字符串
-- cited_paths: 字符串数组，引用的证据路径 ID（如 ["P1", "P3"]），没有则为 []
+- cited_paths: 字符串数组，只引用正证据路径 ID（如 ["P1", "P3"]），没有则为 []
 - confidence: 0 到 1 的小数
 - refused: 布尔值；证据不足以回答时必须为 true
 - reason: 一句话说明理由；拒答时说明缺少什么证据
 
 规则：
-1. answer 中出现的每个 CVE、CWE、版本号都必须能在证据中找到，否则不要写。
-2. 不要用常识补全证据里没有的产品或版本。
-3. 计算或比较要给出依据（如 CVSS 分数、KEV 状态、受影响版本区间）。"""
+1. answer 中出现的每个 CVE、CWE、版本号都必须能在正证据中找到，否则不要写。
+2. 不要用常识补全证据里没有的产品、版本或修复版本。
+3. 只回答满足问题全部约束的条目；证据未覆盖全部候选时，可在 answer 中说明"以下为证据覆盖的部分"。
+4. 修复建议只能依据证据中的 KEV 修复期限、CVSS、受影响版本区间等字段，不要编造补丁版本号。"""
 
 ANSWER_FEWSHOT: list[dict[str, str]] = [
     {
@@ -139,4 +141,36 @@ ANSWER_FEWSHOT: list[dict[str, str]] = [
             ensure_ascii=False,
         ),
     },
+    {
+        "role": "user",
+        "content": (
+            "问题：2021 年有哪些影响 Apache Tomcat 且已列入 CISA KEV 的漏洞？\n"
+            "证据：\n"
+            "P1: (CVE-2023-44487) -[AFFECTS]-> (product:apache:tomcat)（受影响版本: <=9.0.69）；"
+            "终点: Tomcat（vendor=apache, product=tomcat）；终点: CVE-2023-44487 发布于 2023-10-10，未列入 KEV\n"
+            "反例证据（已排除，不得作为答案）：\n"
+            "N1: CVE-2023-44487（CVSS 7.5 HIGH，发布于 2023-10-10，未列入 KEV）（不满足约束：未列入 CISA KEV）"
+        ),
+    },
+    {
+        "role": "assistant",
+        "content": json.dumps(
+            {
+                "answer": "",
+                "cited_paths": [],
+                "confidence": 0.9,
+                "refused": True,
+                "reason": "证据中仅出现 2023 年且未列入 KEV 的候选（N1），缺少满足 2021 年且列入 KEV 的漏洞证据。",
+            },
+            ensure_ascii=False,
+        ),
+    },
 ]
+
+
+def build_answer_messages(question: str, evidence_text: str, negative_text: str = "") -> list[dict[str, str]]:
+    """组装受约束作答的消息：系统提示 + few-shot + 带正/反证据的当前问题。"""
+    user = f"问题：{question}\n证据：\n{evidence_text or '（无正证据）'}"
+    if negative_text:
+        user += f"\n反例证据（已排除，不得作为答案）：\n{negative_text}"
+    return [{"role": "system", "content": ANSWER_SYSTEM}, *ANSWER_FEWSHOT, {"role": "user", "content": user}]

@@ -14,7 +14,7 @@
 - [x] `src/reasoning/verifier.py`：答案实体级落证校验（CVE / CWE / 版本号必须在证据中出现）
 - [x] `src/kg/schema.py`、`src/kg/store.py`：图谱 schema 与内存图存储（JSON 持久化）
 - [x] `src/search/base.py`、`baselines.py`：搜索接口 + BFS 基线；A\*/MCTS/GA 为占位
-- [x] `scripts/smoke_llm.py`、`tests/`（60 个离线单测）
+- [x] `scripts/smoke_llm.py`、`tests/`（91 个离线单测）
 
 **M1 建图（已完成）**
 
@@ -51,10 +51,56 @@
 
 语义打分预热（全图 1 次/题）均值 11.68 ms（耗时单列，不计入上表）。仅看 10 道 3 跳难例：BFS 平均展开 92.4，A\* 73.7（−20%）；其余 7 类题目标集合较大且只有 1–2 跳，BFS 顺序即近似最优，启发式收益有限；GA 单独使用有 1 题未命中且预算消耗远高于其他策略，A\*+GA 主要价值在于多候选路径而非提速。这些是 M4 论文"诚实结果"的直接素材。
 
+**M3 管线与系统（已完成）**
+
+- [x] `src/kg/linking.py`：CVE/CWE 精确链接 + 产品/厂商名规范化匹配（完全相等/子串/词集合 + 原文别名扫描兜底）
+- [x] `src/reasoning/planner.py`：按意图生成执行计划（起点、目标类型、跳数、候选答案集、硬约束 year/in_kev/cwe）
+- [x] `src/reasoning/evidence.py`：三元组证据、终点摘要、CVE 属性上下文（CVSS/CWE/KEV/版本区间）、**对比式反例证据**、前端子图
+- [x] `src/reasoning/answerer.py`：Qwen3 受约束 JSON 作答（结构校验+重试）+ 无 LLM 时的模板兜底
+- [x] `src/pipeline.py`：解析 → 链接 → 规划 → 路径搜索 → 证据+反例 → 受约束作答 → 实体落证 → 拒答策略，记录各阶段耗时/展开数/Token
+- [x] `src/api/app.py`：FastAPI（`/health`、`/api/examples`、`/api/query`、`/` 单页前端）
+- [x] `src/api/static/index.html`：单页前端（无外部依赖）——答案卡/置信度/引用、证据子图（按跳数分层、正向实线/反向虚线、路径高亮）、证据路径、反例证据、解析规划、诊断
+- [x] `tests/test_pipeline.py`（23 个用例）+ `tests/test_api.py`（8 个用例）
+- [x] `scripts/serve.py`、`scripts/smoke_pipeline.py`
+
+**M3 实机冒烟（qwen3:8b，5 题全链路）**
+
+| 问题 | 解析/链接 | 结果 | 落证 |
+|---|---|---|---|
+| CVE-2023-27524 影响了哪些产品？ | affected_products / CVE | Apache Superset，版本 `<=2.0.1`，CVSS 9.8，已列入 KEV | 通过 |
+| CVE-2023-44487 相关的 CWE 是什么？ | cwe_of_cve / CVE | CWE-400 Uncontrolled Resource Consumption | 通过 |
+| Apache Tomcat 有哪些已列入 CISA KEV 的漏洞？ | cves_by_product / product:apache:tomcat | CVE-2023-44487、CVE-2023-45648（含版本区间与 KEV 期限；3 条反例） | 通过 |
+| 2024 年有哪些影响 apache 的、已列入 CISA KEV 的漏洞？ | kev_priority / **vendor:apache**（2 跳） | 6 条 2024 年 KEV 漏洞（hugegraph/ofbiz/http_server 等；3 条 2023 年反例） | 通过 |
+| 给 CVE-2023-46604 的修复建议是什么？ | fix_advice / CVE | 受影响产品版本区间 + KEV 修复期限 2023-11-23 | 通过 |
+
+- 单题耗时：解析约 2.2s（8b JSON）+ 搜索约 1ms–0.2s + 作答约 3.1s；`/api/query` 端到端约 5.3s（模型已热加载，43 tok/s）。
+- 反例确实进入提示词：第 4 题给出 3 条 2023 年发布的相关 KEV 漏洞作为被排除候选，模型未误写进答案。
+- 已知局限：规则回退解析不抽取产品/厂商（只用 LLM 路径能正确识别 "apache"→`vendor:apache`）；证据默认最多 12 条，列表类问题可能只覆盖前 12 个候选；无大模型时模板回答仅罗列证据端点，不做归纳。
+
+**M3 管线**
+
+```
+问题 ──► 查询解析(LLM/规则回退) ──► 实体链接 ──► 执行规划(起点/目标类型/跳数/候选集/约束)
+                                                     │
+            ┌────────────────────────────────────────┘
+            ▼
+   路径搜索(A*/MCTS/GA/BFS/DFS 可切换) ──► 正证据(P1..Pk) + 对比式反例(N1..Nm)
+                                               │
+                                               ▼
+                        Qwen3 受约束 JSON 作答 ──► 实体落证校验(verifier)
+                                                     │
+                        ┌────────────────────────────┴─────────────┐
+                        ▼                                          ▼
+                 通过：返回答案+引用+置信度            含未落证实体/证据不足：拒答
+```
+
+API：`GET /health`、`GET /api/examples`、`POST /api/query`（`question`、`strategy`、`use_llm`、`model`、`max_evidence`）、`GET /` 前端。
+
 **后续里程碑**
 
-- [ ] **M3 管线与系统**：对比式检索增强、小样本校准、FastAPI + 前端（推理路径子图高亮）、拒答策略
-- [ ] **M4 评测与论文**：自动生成 100 道多跳题；6 组实验、图表、论文与 1 分钟视频
+- [ ] **M4 评测与论文**：自动生成 100 道多跳题；6 组实验、图表、论文与 1 分钟视频（含小样本置信度校准）
+
+
 
 ## 快速开始
 
@@ -78,6 +124,12 @@ python scripts/download_nvd.py
 #   cwec_latest.xml.zip  https://cwe.mitre.org/data/xml/cwec_latest.xml.zip
 #   kev.json             https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 python scripts/build_kg.py          # -> data/processed/kg.json + kg_stats.json
+python -m unittest discover -s tests   # 91 个离线单测
+
+# 5. M3：启动 Web 服务（先在另一个终端确认 Ollama 在运行）
+python scripts/serve.py --port 8000     # 浏览器打开 http://127.0.0.1:8000
+# 或直接：uvicorn src.api.app:app --host 127.0.0.1 --port 8000
+python scripts/smoke_pipeline.py        # 用 qwen3:8b 跑 5 题全链路冒烟（--no-llm 可离线）
 ```
 
 ## 图谱约定（M1）
@@ -104,7 +156,9 @@ vulnkg-qa/
 │   ├── smoke_llm.py            # Ollama + 查询解析冒烟测试
 │   ├── download_nvd.py         # M1：拉取 NVD CVE（分厂商 × 时间窗，缓存/限速）
 │   ├── build_kg.py             # M1：NVD + KEV + CWE → kg.json / kg_stats.json
-│   └── run_search_benchmark.py # M2：8 类任务 × 8 策略基准 → results/search_benchmark.*
+│   ├── run_search_benchmark.py # M2：8 类任务 × 8 策略基准 → results/search_benchmark.*
+│   ├── serve.py                # M3：启动 uvicorn
+│   └── smoke_pipeline.py       # M3：真实图谱+Qwen3 的 5 题全链路冒烟
 ├── src/
 │   ├── config.py
 │   ├── llm/
@@ -112,10 +166,15 @@ vulnkg-qa/
 │   │   └── prompts.py          # 提示词 + few-shot
 │   ├── reasoning/
 │   │   ├── query_parser.py     # 查询解析（LLM + 规则回退）
+│   │   ├── planner.py          # 执行规划（起点/目标类型/跳数/约束/候选集）
+│   │   ├── evidence.py         # 证据三元组、正/反例证据、子图
+│   │   ├── answerer.py         # 受约束作答（LLM JSON + 模板回退）
 │   │   └── verifier.py         # 实体级落证校验
+│   ├── pipeline.py             # 端到端管线编排
 │   ├── kg/
 │   │   ├── schema.py           # 节点/关系类型
-│   │   └── store.py            # GraphStore（内存图 + JSON 读写）
+│   │   ├── store.py            # GraphStore（内存图 + JSON 读写）
+│   │   └── linking.py          # 实体链接（CVE/CWE/产品/厂商）
 │   ├── search/
 │   │   ├── base.py             # SearchStrategy / Path / SearchResult / 双向邻居遍历
 │   │   ├── baselines.py        # BFS、带深度上限的 DFS
@@ -125,7 +184,9 @@ vulnkg-qa/
 │   │   ├── ga.py               # 遗传算法路径搜索
 │   │   └── hybrid.py           # A*+GA 混合
 │   ├── eval/metrics.py         # 评测指标
-│   └── api/app.py              # FastAPI 入口占位（M3）
+│   └── api/
+│       ├── app.py              # FastAPI（/health /api/examples /api/query /）
+│       └── static/index.html   # 单页前端（零外部依赖）
 ├── tests/                      # 离线单元测试（unittest，无需第三方包）
 ├── data/{raw,processed,eval}/  # 数据目录（raw/processed 不入库）
 └── results/                    # 实验结果与图表（不入库）
