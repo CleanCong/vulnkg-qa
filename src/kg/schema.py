@@ -1,0 +1,25 @@
+"""漏洞知识图谱的节点/关系类型约定（M1 建图时使用）。"""
+
+from __future__ import annotations
+
+NODE_CVE = "CVE"
+NODE_CWE = "CWE"
+NODE_CPE = "CPE"
+NODE_VENDOR = "VENDOR"
+NODE_PRODUCT = "PRODUCT"
+NODE_REFERENCE = "REFERENCE"
+
+NODE_TYPES = frozenset(
+    {NODE_CVE, NODE_CWE, NODE_CPE, NODE_VENDOR, NODE_PRODUCT, NODE_REFERENCE}
+)
+
+REL_HAS_CWE = "HAS_CWE"          # CVE -> CWE
+REL_AFFECTS = "AFFECTS"          # CVE -> CPE
+REL_CWE_CHILD_OF = "CHILD_OF"    # CWE -> CWE（层级）
+REL_IN_KEV = "IN_KEV"            # CVE -> KEV（真值节点）
+REL_REFERS_TO = "REFERS_TO"      # CVE -> REFERENCE
+REL_RELATED = "RELATED"          # CVE -> CVE（同 CWE / 同产品下的关联，M1 派生）
+
+RELATION_TYPES = frozenset(
+    {REL_HAS_CWE, REL_AFFECTS, REL_CWE_CHILD_OF, REL_IN_KEV, REL_REFERS_TO, REL_RELATED}
+)

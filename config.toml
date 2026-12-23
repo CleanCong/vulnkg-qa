@@ -1,0 +1,28 @@
+[project]
+name = "vulnkg-qa"
+version = "0.1.0"
+
+[llm]
+base_url = "http://127.0.0.1:11434"
+main_model = "qwen3:8b"
+aux_model = "qwen3:4b"
+temperature = 0.0
+num_ctx = 4096
+num_predict = 256
+think = false
+timeout_s = 180
+max_retries = 2
+
+[paths]
+raw = "data/raw"
+processed = "data/processed"
+eval = "data/eval"
+results = "results"
+
+[search]
+max_hops = 3
+max_expansions = 2000
+beam_width = 8
+mcts_simulations = 200
+ga_population = 32
+ga_generations = 30
