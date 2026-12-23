@@ -76,6 +76,9 @@ class GraphStore:
     def out_neighbors(self, node_id: str, relation: str | None = None) -> list[tuple[str, Edge]]:
         return [(e.target, e) for e in self.out_edges(node_id, relation)]
 
+    def in_neighbors(self, node_id: str, relation: str | None = None) -> list[tuple[str, Edge]]:
+        return [(e.source, e) for e in self.in_edges(node_id, relation)]
+
     @property
     def num_nodes(self) -> int:
         return len(self.nodes)

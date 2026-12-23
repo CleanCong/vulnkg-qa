@@ -26,6 +26,7 @@ class GraphStoreTest(unittest.TestCase):
         self.assertEqual([t for t, _ in g.out_neighbors("CVE-2021-44228")], ["CWE-502", "apex:log4j"])
         self.assertEqual([t for t, _ in g.out_neighbors("CVE-2021-44228", REL_AFFECTS)], ["apex:log4j"])
         self.assertEqual(g.in_edges("CWE-502")[0].source, "CVE-2021-44228")
+        self.assertEqual([s for s, _ in g.in_neighbors("CWE-502", REL_HAS_CWE)], ["CVE-2021-44228", "CVE-2021-45046"])
 
     def test_duplicate_edge_updates_not_duplicates(self) -> None:
         g = self._build()
